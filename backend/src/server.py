@@ -10,7 +10,7 @@ from typing import List, Optional, Dict, Any
 from gs_eval import load_domains, load_full_gs, calculate_token_level_eval
 
 # 1. Inizializzazione dell'app FastAPI
-app = FastAPI(title="Minerva Pipeline API - Obiettivo 4")
+app = FastAPI(title="Minerva API")
 
 
 # ==========================================
@@ -41,7 +41,7 @@ def parse_url(url: str = Query(...)):
         
     # ERRORE: Se l'URL è irraggiungibile
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+        req = urllib.request.Request(url, headers={'User-Agent': 'Chrome/5.0'})
         # Prova ad aprire la pagina con un timeout di 5 secondi
         urllib.request.urlopen(req, timeout=5)
     except Exception:
@@ -73,7 +73,7 @@ def get_gold_standard(url: str = Query(...)):
     if not domain:
         # ERRORE: Se il dominio non è supportato (Es. inserisco google.com)
         raise HTTPException(status_code=400, detail="Dominio non supportato")
-        
+    
     # Carichiamo il file json del Gold Standard corrispondente al dominio
     gs_list = load_full_gs(domain)
     
