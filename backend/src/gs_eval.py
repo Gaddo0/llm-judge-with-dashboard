@@ -46,12 +46,12 @@ def calculate_token_level_eval(parsed_text: str, gold_text: str) -> dict:
     # 1. RIMOZIONE MARKDOWN E PUNTEGGIATURA
     # Sostituisce tutto ciò che NON è una lettera o un numero (\w) o uno spazio (\s) con uno spazio vuoto.
     # Così "**Testo!**" diventa semplicemente " testo "
-    clean_parsed = re.sub(r'[^\w\s]', ' ', parsed_text).lower()
-    clean_gold = re.sub(r'[^\w\s]', ' ', gold_text).lower()
+    #clean_parsed = re.sub(r'[^\w\s]', ' ', parsed_text).lower() questi vanno nel parser
+    #clean_gold = re.sub(r'[^\w\s]', ' ', gold_text).lower()
     
     # 2. CREAZIONE DEI TOKEN
-    tokens_estratti = set(clean_parsed.split())
-    tokens_gs = set(clean_gold.split())
+    tokens_estratti = set(parsed_text.split())
+    tokens_gs = set(gold_text.split())
     
     # 3. CALCOLO METRICHE
     intersezione = len(tokens_estratti.intersection(tokens_gs))
