@@ -6,7 +6,7 @@ import re
 async def main():
 
     
-    link =  "https://www.sciencedaily.com/releases/2026/04/260413043150.htm"
+    link =  "https://www.sciencedaily.com/releases/2026/04/260413043129.htm"
 
     md_generator = DefaultMarkdownGenerator(
         options = {
@@ -19,10 +19,11 @@ async def main():
 
     crawler_cfg = CrawlerRunConfig(
         cache_mode = CacheMode.BYPASS,
-        excluded_tags=['header'],
+        excluded_tags=['header','dt','dd'],
         exclude_external_links=True,
         word_count_threshold=15,
         css_selector= "#headline, #subtitle, .dl-horizontal.dl-custom, .col-md-8.col-md-push-4",
+        excluded_selector= "#date_posted, #source, .no-print, .fullstory",
         markdown_generator = md_generator                           
     )
 
@@ -40,9 +41,11 @@ async def main():
     
     res_crawl= res.markdown
 # Questa magia trasforma "[scoperta](https://...)" in "scoperta"
-    parsed_text = re.sub(r'\[([^\]]+)\]\([^\)]+\)', r'\1', res_crawl)
+    parsed_text = re.sub('\*+', '', res_crawl)
+    parsed_text = re.sub('#+', '', parsed_text)
+    parsed_text = re.sub('(?i)credit.*', '', parsed_text)
 
-    with open("risultato.md", "w", encoding="utf-8") as f:
+    with open("sciencedaily_5.md", "w", encoding="utf-8") as f:
      f.write(parsed_text)
 
 

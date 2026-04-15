@@ -46,7 +46,7 @@ def get_gold_text(percorso_cartella, target_domain, target_url):
 
 res = asyncio.run(main())
 parsed_text=res["parsed_text"]
-gold_text= get_gold_text("C:/Users/giuse/laboratorio/progetto/gs_data","sciencedaily.com","https://www.sciencedaily.com/releases/2026/04/260413043150.htm")
+gold_text= get_gold_text("C:/Users/giuse/laboratorio/progetto/gs_data","sciencedaily.com","https://www.sciencedaily.com/releases/2026/04/260413043129.htm")
 metriche = calculate_token_level_eval(parsed_text,gold_text)
 
 print("precision: " + str(metriche["precision"]) + "\nrecall: " + str(metriche["recall"]) + "\nf1: " + str(metriche["f1"]))
