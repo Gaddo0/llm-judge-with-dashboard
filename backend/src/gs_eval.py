@@ -27,6 +27,7 @@ def load_full_gs(domain: str) -> list:
     # Uniamo la stringa della cartella con il nome del file
     filepath = f"{GS_DIR}/{filename}"
     
+    
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             return json.load(f)
