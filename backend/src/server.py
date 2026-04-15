@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException, Query
 from modelli_pydantic import ParseResponse, DomainsResponse,\
 GoldStandardResponse, FullGoldStandardResponse, EvaluateRequest,\
 EvaluateResponse, TokenLevelEval
+
 from typing import List, Optional, Dict, Any
 
 from gs_eval import load_domains, load_full_gs, calculate_token_level_eval
