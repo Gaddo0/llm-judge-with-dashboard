@@ -11,4 +11,3 @@ docker compose down
 
 DOMINI:
 https://travel.gc.ca
-https://www.ecb.europa.eu
