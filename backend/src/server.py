@@ -2,13 +2,16 @@ import urllib.request
 from fastapi import FastAPI, HTTPException, Query
 
 """Import Modelli pydantic"""
-from modelli_pydantic import ParseResponse, DomainsResponse,\
+from modelli_pydantic import ParseRequest, ParseResponse, DomainsResponse,\
 GoldStandardResponse, FullGoldStandardResponse, EvaluateRequest,\
 EvaluateResponse, TokenLevelEval
 
 from typing import List, Optional, Dict, Any
 
 from gs_eval import load_domains, load_full_gs, calculate_token_level_eval
+
+
+
 
 # 1. Inizializzazione dell'app FastAPI
 app = FastAPI(title="Minerva API")
@@ -28,7 +31,8 @@ def get_domains():
     return DomainsResponse(domains=lista_domini)
 
 @app.get("/parse", response_model=ParseResponse)
-def parse_url(url: str = Query(...)):
+
+async def parse_url(url: str = Query(...)):
     # 1. INPUT: "url" (tramite query parameter nell'URL)
     
     # 2. SELEZIONE E CONTROLLO DOMINIO
@@ -62,6 +66,36 @@ def parse_url(url: str = Query(...)):
         parsed_text="Testo pulito, output del parser di riferimento, in formato MARKDOWN"
     )
 
+@app.post("/parse", response_model=ParseResponse)
+async def parse_post_endpoint(payload: ParseRequest):
+    """
+    Riceve un URL e il relativo HTML tramite payload, seleziona il parser adeguato
+    e restituisce il testo estratto in formato Markdown.
+    """
+    try:
+        #Chiama la funzione del parser passando url e html_text dal payload
+        #parsed_data = await process_html(url=payload.url, html=payload.html_text)
+        
+        # Gestione di base se il tuo collega restituisce None per i domini non supportati
+        """if not parsed_data:
+            raise HTTPException(
+                status_code=400, 
+                detail="Dominio non supportato dai parser attuali."
+            )
+            
+        # Pydantic si assicura che il dizionario ritornato dal collega 
+        # combaci perfettamente con i 5 campi richiesti
+        return ParseResponse(**parsed_data)"""
+
+    except ValueError as ve:
+        # Se il tuo collega lancia un ValueError (es. "URL malformato")
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as e:
+        # Catch-all per errori imprevisti per evitare che il server crashi
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Errore interno del server durante il parsing: {str(e)}"
+        )
 
 @app.get("/gold_standard", response_model=GoldStandardResponse)
 def get_gold_standard(url: str = Query(...)):
@@ -72,7 +106,7 @@ def get_gold_standard(url: str = Query(...)):
     domain = next((d for d in domains if d in url), None)
     
     if not domain:
-        # ERRORE: Se il dominio non è supportato (Es. inserisco google.com)
+        # ERRORE: Se il dominio non è supportato
         raise HTTPException(status_code=400, detail="Dominio non supportato")
     
     # Carichiamo il file json del Gold Standard corrispondente al dominio
@@ -116,8 +150,9 @@ def evaluate_texts(request: EvaluateRequest):
     eval_dict = calculate_token_level_eval(request.parsed_text, request.gold_text)
     return EvaluateResponse(token_level_eval=TokenLevelEval(**eval_dict), x_eval={})
 
+
 @app.get("/full_gs_eval", response_model=EvaluateResponse)
-def full_gs_eval(domain: str = Query(...)):
+async def full_gs_eval(domain: str = Query(...)):
     """Calcola la media delle metriche su tutto il Gold Standard di un dominio."""
     domains = load_domains()
     if domain not in domains:

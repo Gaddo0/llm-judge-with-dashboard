@@ -3,7 +3,7 @@ from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 import re 
 
-async def main():
+async def parser_sciencedaily():
 
     
     link =  "https://www.sciencedaily.com/releases/2026/04/260413043129.htm"

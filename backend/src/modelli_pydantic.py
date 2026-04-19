@@ -5,6 +5,10 @@ from typing import List, Optional, Dict, Any
 # 2. MODELLI PYDANTIC (Validazione Dati)
 # ==========================================
 
+class ParseRequest(BaseModel):
+    url: str
+    html_text: str
+
 class ParseResponse(BaseModel):
     url: str
     domain: str

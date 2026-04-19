@@ -3,7 +3,7 @@ from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 import re 
 
-async def main():
+async def parser_wikipedia():
 
     
     link =  "https://it.wikipedia.org/wiki/Breaking_Bad"
