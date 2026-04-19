@@ -35,6 +35,7 @@ async def parser_sciencedaily():
     if (res.success): 
         print("parsato")
 
+
     else:
         print("Error: ",res.error_message)
 
@@ -54,4 +55,4 @@ async def parser_sciencedaily():
         
     
 
-#asyncio.run(main())
+#asyncio.run(parser_sciencedaily())
