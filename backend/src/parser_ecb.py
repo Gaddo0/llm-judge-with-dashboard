@@ -19,8 +19,8 @@ async def parser_ecb(link: str, html_text: str = None):
         #excluded_tags=['label'],
         exclude_external_links=True,
         word_count_threshold=15,
-        css_selector= "main",
-        excluded_selector= ".ecb-publicationDate, .ecb-authors, .info-box.-blue.-stars.-italic, .related-topics, .title, hr",
+        css_selector= "title,main ",
+        excluded_selector= ".ecb-publicationDate, .ecb-authors, .info-box.-blue.-stars.-italic, .related-topics, .title, .ecb-small, .ecb-footnoteinlinetext, .title ul .footnotes, div.footnotes, [data-footnote-id], [id^='footnote-'], .address-box.-top-arrow ",
         markdown_generator = md_generator                           
     )
     if not html_text:
@@ -58,21 +58,25 @@ async def parser_ecb(link: str, html_text: str = None):
     r"Check out The ECB Blog",
     r"For topics relating to banking supervision",
     r"subscribe for future posts",
-    r"Read more about" # Aggiungi qui altre varianti se ne trovi in futuro!
+    r"Read more about",
+     r"For media queries" # Aggiungi qui altre varianti se ne trovi in futuro!
     ]
 
     pattern_pubblicita = '|'.join(frasi_spia)
     
-    parsed_text = re.split(pattern_pubblicita, res_crawl, flags=re.IGNORECASE)[0]
 
+    
+    parsed_text = re.split(pattern_pubblicita, res_crawl, flags=re.IGNORECASE)[0]
+    
         # Questa magia trasforma "[scoperta](https://...)" in "scoperta"
+
     parsed_text = re.sub(r'\*+', '', parsed_text)
     parsed_text = re.sub('#+', '', parsed_text)
     parsed_text = re.sub('_+', '', parsed_text)
-    #parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
+    parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
 
 
-    with open("ecb_1.md", "w", encoding="utf-8") as f:
+    with open("ecb_5.md", "w", encoding="utf-8") as f:
      f.write(parsed_text)
 
     title= res.metadata.get('title','Titolo non trovato')
