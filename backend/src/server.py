@@ -1,159 +1,160 @@
 import urllib.request
 from fastapi import FastAPI, HTTPException, Query
-
-"""Import Modelli pydantic"""
-from modelli_pydantic import ParseRequest, ParseResponse, DomainsResponse,\
-GoldStandardResponse, FullGoldStandardResponse, EvaluateRequest,\
-EvaluateResponse, TokenLevelEval
-
 from typing import List, Optional, Dict, Any
 
+# Importa i modelli Pydantic
+from modelli_pydantic import (
+    ParseRequest, ParseResponse, DomainsResponse,
+    GoldStandardResponse, FullGoldStandardResponse, 
+    EvaluateRequest, EvaluateResponse, TokenLevelEval
+)
+
+# Importa le funzioni di utilità per il Gold Standard
 from gs_eval import load_domains, load_full_gs, calculate_token_level_eval
 
-
-
-
-# 1. Inizializzazione dell'app FastAPI
-app = FastAPI(title="Minerva API")
-
+# Importa i parser specifici per ogni dominio
+from parser_wikipedia import parser_wikipedia
+from parser_sciencedaily import parser_sciencedaily
+from parser_ecb import parser_ecb
+from parser_travel import parser_travel
 
 # ==========================================
-# 3. ENDPOINT API REST
+# 1. INIZIALIZZAZIONE APP E DISPATCHER
+# ==========================================
+
+app = FastAPI(title="Minerva API")
+
+# Pattern Dispatcher: Mappa ogni dominio al rispettivo parser
+PARSER_DISPATCHER = {
+    "it.wikipedia.org": parser_wikipedia,
+    "sciencedaily.com": parser_sciencedaily,
+    "ecb.europa.eu": parser_ecb,
+    "travel.gc.ca": parser_travel
+}
+
+# ==========================================
+# 2. ENDPOINT RELATIVI AI DOMINI E AL PARSING
 # ==========================================
 
 @app.get("/domains", response_model=DomainsResponse)
 def get_domains():
-    
-    # LOGICA: Carica la lista leggendo il file domains.json tramite la funzione in gs_eval.py
+    """Restituisce la lista dei domini supportati caricati dal file JSON."""
     lista_domini = load_domains()
-    
-    # OUTPUT: Restituisce l'oggetto JSON formattato
     return DomainsResponse(domains=lista_domini)
 
-@app.get("/parse", response_model=ParseResponse)
 
+@app.get("/parse", response_model=ParseResponse)
 async def parse_url(url: str = Query(...)):
-    # 1. INPUT: "url" (tramite query parameter nell'URL)
-    
-    # 2. SELEZIONE E CONTROLLO DOMINIO
+    """
+    Effettua il parsing di un URL.
+    Il parser viene selezionato in automatico tramite il Dispatcher.
+    """
     domains = load_domains()
-    # Controlla se uno dei domini autorizzati è presente all'interno dell'URL fornito
     domain = next((d for d in domains if d in url), None)
     
-    # ERRORE: Se il dominio non è supportato
     if not domain:
         raise HTTPException(status_code=400, detail="Dominio non supportato")
         
-    # ERRORE: Se l'URL è irraggiungibile
-    try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'Chrome/5.0'})
-        # Prova ad aprire la pagina con un timeout di 5 secondi
-        urllib.request.urlopen(req, timeout=5)
-    except Exception:
-        # Se va in errore (es. sito down o link rotto), restituisce errore
-        raise HTTPException(status_code=404, detail="URL irraggiungibile")
-
-    # 3. PARSING E OUTPUT JSON
-    # ---> QUI ANDRÀ INSERITA LA FUNZIONE DEL PARSER <---
-    # Richiamera la funzione qui passando url e domain.
-    # Per ora restrestituisce l'oggetto JSON di esempio della slide:
+    parser_function = PARSER_DISPATCHER.get(domain)
     
-    return ParseResponse(
-        url=url,
-        domain=domain,
-        title="Titolo estratto dalla pagina web",
-        html_text="Html estratto dalla pagina web, input del parser",
-        parsed_text="Testo pulito, output del parser di riferimento, in formato MARKDOWN"
-    )
+    try:
+        # Passiamo solo l'URL. Il parser usa crawl4ai per scaricare ed estrarre tutto
+        parser_result = await parser_function(url=url) 
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=f"Errore durante l'accesso o il parsing: {str(e)}")
+    
+    return ParseResponse(**parser_result)
+
 
 @app.post("/parse", response_model=ParseResponse)
 async def parse_post_endpoint(payload: ParseRequest):
     """
-    Riceve un URL e il relativo HTML tramite payload, seleziona il parser adeguato
-    e restituisce il testo estratto in formato Markdown.
+    Effettua il parsing di un documento passando l'HTML in locale.
     """
-    try:
-        #Chiama la funzione del parser passando url e html_text dal payload
-        #parsed_data = await process_html(url=payload.url, html=payload.html_text)
-        
-        # Gestione di base se il tuo collega restituisce None per i domini non supportati
-        """if not parsed_data:
-            raise HTTPException(
-                status_code=400, 
-                detail="Dominio non supportato dai parser attuali."
-            )
-            
-        # Pydantic si assicura che il dizionario ritornato dal collega 
-        # combaci perfettamente con i 5 campi richiesti
-        return ParseResponse(**parsed_data)"""
+    domains = load_domains()
+    domain = next((d for d in domains if d in payload.url), None)
+    
+    if not domain:
+        raise HTTPException(status_code=400, detail="Dominio non supportato")
 
-    except ValueError as ve:
-        # Se il tuo collega lancia un ValueError (es. "URL malformato")
-        raise HTTPException(status_code=400, detail=str(ve))
+    parser_function = PARSER_DISPATCHER.get(domain)
+
+    try:
+        # Passiamo URL e HTML grezzo al parser
+        parser_result = await parser_function(url=payload.url, html_text=payload.html_text)
     except Exception as e:
-        # Catch-all per errori imprevisti per evitare che il server crashi
         raise HTTPException(
             status_code=500, 
             detail=f"Errore interno del server durante il parsing: {str(e)}"
         )
+        
+    return ParseResponse(**parser_result)
+
+
+# ==========================================
+# 3. ENDPOINT RELATIVI AL GOLD STANDARD
+# ==========================================
 
 @app.get("/gold_standard", response_model=GoldStandardResponse)
 def get_gold_standard(url: str = Query(...)):
-    # 1. INPUT: "url" richiesto come parametro
-    
-    # 2. CONTROLLO DOMINIO SUPPORTATO
+    """
+    Restituisce un singolo elemento del Gold Standard basandosi sull'URL fornito.
+    """
     domains = load_domains()
     domain = next((d for d in domains if d in url), None)
     
     if not domain:
-        # ERRORE: Se il dominio non è supportato
         raise HTTPException(status_code=400, detail="Dominio non supportato")
-    
-    # Carichiamo il file json del Gold Standard corrispondente al dominio
+        
     gs_list = load_full_gs(domain)
     
-    # Se il file non esiste o è vuoto
-    if not gs_list:
-         raise HTTPException(status_code=404, detail="Nessun Gold Standard per questo dominio")
-
-    # 3. RICERCA DELL'URL NEL GOLD STANDARD
+    # Cerca l'elemento specifico tramite URL
     entry = next((item for item in gs_list if item.get("url") == url), None)
     
     if not entry:
-         # ERRORE: L'URL fornito non è presente all'interno del file JSON del Gold Standard
-         raise HTTPException(status_code=404, detail="L'URL non è nel GS")
-         
-    # 4. OUTPUT JSON
+        raise HTTPException(status_code=404, detail="URL non presente nel Gold Standard")
+        
     return GoldStandardResponse(**entry)
 
-@app.get("/full_gold_standard", response_model=FullGoldStandardResponse)
-def get_full_gold_standard(domain: str = Query(...)):
-    # 1. INPUT: "domain" richiesto come parametro nell'URL
-    
-    # 2. CONTROLLO DOMINIO SUPPORTATO
+
+@app.get("/full_gs", response_model=FullGoldStandardResponse)
+def get_full_gs(domain: str = Query(...)):
+    """
+    Restituisce l'intero Gold Standard per un determinato dominio.
+    """
     domains = load_domains()
     if domain not in domains:
-        # ERRORE: Se il dominio non è supportato
         raise HTTPException(status_code=400, detail="Dominio non supportato")
         
-    # 3. CARICAMENTO DATI
     gs_list = load_full_gs(domain)
+    
     if not gs_list:
-         raise HTTPException(status_code=404, detail="Nessun Gold Standard per questo dominio")
-         
-    # 4. OUTPUT JSON
+        raise HTTPException(status_code=404, detail="Il Gold Standard di questo dominio è vuoto o inesistente")
+        
     return FullGoldStandardResponse(gold_standard=gs_list)
 
+
+# ==========================================
+# 4. ENDPOINT RELATIVI ALLA VALUTAZIONE
+# ==========================================
+
 @app.post("/evaluate", response_model=EvaluateResponse)
-def evaluate_texts(request: EvaluateRequest):
-    """Calcola le metriche date due stringhe di testo."""
-    eval_dict = calculate_token_level_eval(request.parsed_text, request.gold_text)
-    return EvaluateResponse(token_level_eval=TokenLevelEval(**eval_dict), x_eval={})
+def evaluate_texts(payload: EvaluateRequest):
+    """
+    Calcola le metriche (Precision, Recall, F1) confrontando un testo parsato con uno di riferimento (gold text).
+    """
+    try:
+        res = calculate_token_level_eval(payload.parsed_text, payload.gold_text)
+        return EvaluateResponse(token_level_eval=TokenLevelEval(**res), x_eval={})
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Errore nel calcolo delle metriche: {str(e)}")
 
 
 @app.get("/full_gs_eval", response_model=EvaluateResponse)
 async def full_gs_eval(domain: str = Query(...)):
-    """Calcola la media delle metriche su tutto il Gold Standard di un dominio."""
+    """
+    Calcola la media delle metriche eseguendo il parser su tutto il Gold Standard di un dominio.
+    """
     domains = load_domains()
     if domain not in domains:
         raise HTTPException(status_code=400, detail="Dominio non supportato")
@@ -163,14 +164,18 @@ async def full_gs_eval(domain: str = Query(...)):
         raise HTTPException(status_code=404, detail="Il Gold Standard di questo dominio è vuoto")
         
     total_precision, total_recall, total_f1 = 0.0, 0.0, 0.0
+    parser_function = PARSER_DISPATCHER.get(domain)
     
     for entry in gs_list:
         gold_text = entry.get("gold_text", "")
+        url = entry.get("url", "")
+        html_text = entry.get("html_text", "") 
         
-        # ---> ATTENZIONE: INSERIRE QUI IL PARSER REALE <---
-        # Qui dovrai usare il parser per ottenere il testo reale dal sito.
-        # Per ora fingiamo che il parser sia perfetto e restituisca il gold_text.
-        parsed_text = gold_text 
+        try:
+            parser_result = await parser_function(url=url, html_text=html_text)
+            parsed_text = parser_result.get("parsed_text", "")
+        except Exception:
+            parsed_text = ""
         
         res = calculate_token_level_eval(parsed_text, gold_text)
         total_precision += res["precision"]
