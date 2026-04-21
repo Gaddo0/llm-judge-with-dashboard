@@ -8,6 +8,3 @@ http://localhost:8004
 
 -Pulizia dopo aver completato
 docker compose down
-
-DOMINI:
-https://travel.gc.ca
