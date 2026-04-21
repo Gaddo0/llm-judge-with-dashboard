@@ -17,7 +17,7 @@ API_BASE_URL = os.getenv("BACKEND_URL", "http://backend:8003")
 
 def get_gs_urls() -> List[str]:
     """Funzione che permette di recuperare gli urls dal gold standard restituendo la lista degli stessi"""
-    
+
     urls: List[str] = []
     try:
         richiesta_domini = requests.get(f"{API_BASE_URL}/domains")
@@ -26,7 +26,7 @@ def get_gs_urls() -> List[str]:
         lista_domini = richiesta_domini.json().get("domains", [])
 
         for d in lista_domini:
-            richiesta_gs = requests(f"{API_BASE_URL}/full_gold_standard", params={"domain":d})
+            richiesta_gs = requests.get(f"{API_BASE_URL}/full_gold_standard", params={"domain":d})
             if richiesta_gs.status_code == 200:
                 lista_gs = richiesta_gs.json().get("gold_standard", [])
                 for item in lista_gs:
@@ -68,7 +68,7 @@ def process_url(request: Request, url: str = Form(...)):
                     metrics = risposta_eval.token_level_eval
         else:
                 error_msg = "Impossibile parsare l'URL. Dominio non supportato"
-    except request.RequestException as e:
+    except requests.RequestException as e:
         error_msg = f"Errore di comunicazione col server di logica: {e}"
 
     return templates.TemplateResponse(
