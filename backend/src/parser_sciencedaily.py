@@ -3,10 +3,10 @@ from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 import re 
 
-async def parser_sciencedaily(link: str, html_text: str = None):
+async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
 
     
-    link =  "https://www.sciencedaily.com/releases/2026/04/260413043129.htm"
+    #url =  "https://www.sciencedaily.com/releases/2026/04/260413043129.htm"
 
     md_generator = DefaultMarkdownGenerator(
         options = {
@@ -29,7 +29,7 @@ async def parser_sciencedaily(link: str, html_text: str = None):
 
     async with AsyncWebCrawler(config=browser_cfg) as crawl: 
         res = await crawl.arun(
-            url = link,
+            url = url,
             config = crawler_cfg)
 
     if (res.success): 
@@ -50,9 +50,9 @@ async def parser_sciencedaily(link: str, html_text: str = None):
      f.write(parsed_text)
 
 
-    output= {"url": link, "domain": "sciencedaily.com","title":"","html_text":res.html,"parsed_text":parsed_text}
+    output= {"url": url, "domain": "sciencedaily.com","title":"","html_text":res.html,"parsed_text":parsed_text}
     return output
         
     
 
-#asyncio.run(parser_sciencedaily())
+#asyncio.run(parser_sciencedaily("https://www.sciencedaily.com/releases/2026/04/260413043129.htm"))

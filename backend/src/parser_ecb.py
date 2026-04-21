@@ -3,7 +3,7 @@ from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 import re 
 
-async def parser_ecb(link: str, html_text: str = None):
+async def parser_ecb(url: str, html_text: str = None)-> dict:
 
     md_generator = DefaultMarkdownGenerator(
         options = {
@@ -26,7 +26,7 @@ async def parser_ecb(link: str, html_text: str = None):
     if not html_text:
         async with AsyncWebCrawler(config=browser_cfg) as crawl: 
             res = await crawl.arun(
-                url = link,
+                url = url,
                 config = crawler_cfg)
 
         if (res.success): 
@@ -81,9 +81,9 @@ async def parser_ecb(link: str, html_text: str = None):
 
     title= res.metadata.get('title','Titolo non trovato')
 
-    output= {"url": link, "domain": "ecb.europa.eu","title":title,"html_text":res.html,"parsed_text":parsed_text}
+    output= {"url": url, "domain": "ecb.europa.eu","title":title,"html_text":res.html,"parsed_text":parsed_text}
     return output
         
     
 
-#asyncio.run(main())
+#asyncio.run(parser_ecb("https://www.ecb.europa.eu/press/blog/date/2024/html/ecb.blog240413~d9c8e7a1c5.en.html"))

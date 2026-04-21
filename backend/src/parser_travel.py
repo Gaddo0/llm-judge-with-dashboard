@@ -3,10 +3,10 @@ from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 import re 
 
-async def parser_travel(link: str, html_text: str = None):
+async def parser_travel(url: str, html_text: str = None) -> dict:
 
     
-    link =  "https://it.wikipedia.org/wiki/Breaking_Bad"
+    #url =  "https://it.wikipedia.org/wiki/Breaking_Bad"
 
     md_generator = DefaultMarkdownGenerator(
         options = {
@@ -29,7 +29,7 @@ async def parser_travel(link: str, html_text: str = None):
     if not html_text:
         async with AsyncWebCrawler(config=browser_cfg) as crawl: 
             res = await crawl.arun(
-                url = link,
+                url = url,
                 config = crawler_cfg)
 
         if (res.success): 
@@ -72,13 +72,13 @@ async def parser_travel(link: str, html_text: str = None):
 
 
     with open("travel_5.md", "w", encoding="utf-8") as f:
-     f.write(parsed_text)
+        f.write(parsed_text)
 
     title= res.metadata.get('title','Titolo non trovato')
 
-    output= {"url": link, "domain": "travel.gc.ca","title":title,"html_text":res.html,"parsed_text":parsed_text}
+    output= {"url": url, "domain": "travel.gc.ca","title":title,"html_text":res.html,"parsed_text":parsed_text}
     return output
         
     
 
-#asyncio.run(main())
+#asyncio.run(parser_travel("https://travel.gc.ca/destination/italy"))
