@@ -1,5 +1,5 @@
 from gs_eval import calculate_token_level_eval
-from parser_ecb import parser_ecb 
+from parser_travel import parser_travel 
 import asyncio
 import json
 from pathlib import Path
@@ -43,10 +43,10 @@ def get_gold_text(percorso_cartella, target_domain, target_url):
 # print(test_testo)
 
 
-link = "https://www.ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260327~51b0640c39.en.html"
-res = asyncio.run(parser_ecb(link))
+link = "https://travel.gc.ca/returning/customs/what-you-can-bring-home-to-canada"
+res = asyncio.run(parser_travel(link))
 parsed_text=res["parsed_text"]
-gold_text= get_gold_text("C:/Users/giuse/laboratorio/progetto/gs_data","ecb.europa.eu", "https://www.ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260327~51b0640c39.en.html")
+gold_text= get_gold_text("C:/Users/giuse/laboratorio/progetto/gs_data","travel.gc.ca", "https://travel.gc.ca/returning/customs/what-you-can-bring-home-to-canada")
 metriche = calculate_token_level_eval(parsed_text,gold_text)
 
 print("precision: " + str(metriche["precision"]) + "\nrecall: " + str(metriche["recall"]) + "\nf1: " + str(metriche["f1"]))

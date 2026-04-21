@@ -1,54 +1,75 @@
-Digital euro: an opportunity for banks
-If you think of currency and payments as the lifeblood of a modern economy, flowing through a complex arterial system of purchases, investments and trades, then central bank money would be the white blood cells – a vitally important component that anchors the entire payment system and maintains its health, resilience and stability. 
-The Eurosystem has a duty to keep central bank money fit for purpose. If central bank money does not adapt to meet the challenges posed by evolving technologies and preferences, the Eurosystem will not deliver on its mandate, and the health of the payment system and our economy as a whole would be at risk of becoming less stable. 
-In an increasingly digitalised world, our economies will only be as competitive, autonomous and resilient as the payment systems that underpin them. This is increasingly important in the current geopolitical environment, where we see the importance of European strategic autonomy in critical infrastructure growing by the day. 
-The digital euro is Europe’s best investment in strategic autonomy in payments, monetary sovereignty and societal inclusivity.
-Banks have a crucial part to play in future-proofing the European payment landscape. That is why the Eurosystem has put them at the heart of the digital euro’s design since the start of the project. 
-ECB Banking Supervision has been involved in the Eurosystem’s digital euro project from the beginning. This ensures that its in-depth expertise on bank business models, liquidity and overall financial stability is leveraged in order to shape a digital euro that is fit for purpose for achieving public objectives, without placing an excessive burden on banks. 
-In an open and constructive dialogue with all stakeholders, we listen carefully to everyone’s views and concerns. 
-Let’s explore some of the key concerns raised by the banking industry and discuss how the digital euro has been thoughtfully designed to serve not as a threat, but as an opportunity for banks in the area of retail payments.
- A springboard for innovative digitalisation strategies in retail payments
-Some worry that the digital euro may lead to central banks competing with commercial banks. The opposite is true. The digital euro provides opportunities for banks to strengthen their position in a digitalised economy, where innovation is the key to staying competitive.
-Bank business models must be ready to meet the future head-on, matching the challenges faced and making the most of the opportunities that a rapidly changing world will bring. Digitalisation is already transforming financial services. As part of its supervisory priorities, ECB Banking Supervision encourages banks to make sound use of technological innovation to improve their offering and strengthen competitiveness.
-Digitalisation is used by the non-bank financial sector to offer innovative payment services drawing on the apps, platforms and services that people already use. These developments are making rapid progress and could challenge traditional business models if banks fail to adapt effectively. The digital euro offers an opportunity for banks to adapt and thrive in this ever-evolving competitive landscape.
-To begin with, banks will manage digital euro accounts, enabling them to maintain their existing business models by preserving strong, long-term customer relationships. This in turn will allow banks to retain access to the data required to assess customers’ creditworthiness and financial needs, which is important if they are to continue financing the economy. 
-The digital euro would be a payment solution that customers can use anywhere in the euro area, anytime and for any type of payment. Moreover, it would serve as a common payment infrastructure on which banks could build to innovate. Importantly, banks will be able to generate revenue streams for both basic and innovative services
-First, the compensation model included in the Regulation on the establishment of the digital euro proposed by the European Commission ensures that banks will be adequately compensated for the services they offer (Chart 1).The Eurosystem will not charge scheme and processing fees, thereby reducing the overall costs for banks and the system as a whole. 
- Chart 1
-Source: Cipollone, P. (2026), Digital euro – AIB Executive Committee Meeting, 18 February.
-Note: the scheme and processing fees (crossed out with a pink cross) are the difference between the compensation model in a four-party scheme (where they are included) and the digital euro compensation model (where they are not included).
-Second, banks can take advantage of the digital euro’s platform and focus their efforts on building value‑added services for retail customers – services that can generate new revenue streams and strengthen their competitive edge for client segments that are becoming less sticky and more difficult to retain.
-For example, last year a number of pioneering payment service providers, including banks, participated in the digital euro innovation platform to test how the digital euro could foster innovation. This matters because today some innovative services are offered by non-banks, and the digital euro will help banks compete with these players by providing a European infrastructure that will enable them to develop innovative payment solutions that they can offer on a European scale.
-One key benefit identified by the innovation platform is conditional payments, i.e. payments that are executed automatically when predefined conditions are met.
-Using the digital euro’s payment service to provide the technical backbone, and benefiting from its unparalleled acceptance network, providers could offer conditional payments throughout the euro area that go far beyond what is available today. 
-Imagine buying a train ticket from Frankfurt to Brussels. You are already waiting on the platform when the train is cancelled at short notice. With conditional payments, the money to pay for your ticket would only be taken if the train actually runs, as opposed to having paid for your ticket upfront and then having to fill out lengthy forms to receive a refund at a later date once the ticket has been cancelled.
- The digital euro as an opportunity to strengthen bank business models
-Some worry that the digital euro may take business away from banks, ultimately undermining their profitability. 
-To remove any such concern, through the Euro Retail Payments Board in which all stakeholders including banks are represented, the Eurosystem held a series of in-depth discussions and workshops to explore how the digital euro could fit into the payment ecosystem. Through this collaboration, and with further engagement with ECB Banking Supervision business model experts, we have identified a clear opportunity to future‑proof bank business models in retail payment services.
-As part of the fit into the payment ecosystem, we also identified two promising avenues for further strengthening banks’ business models: co-badging with domestic schemes and establishing common European standards.
-First, the digital euro can complement existing domestic European payment schemes through co-badging on physical cards. By co-badging with the digital euro, debit cards offered by European banks could be used all across Europe without needing to fall back on international card schemes for use cases not covered by the domestic scheme. 
-At the same time, 13 out of the 21 euro area countries depend entirely on international card schemes or mobile solutions for in-store payments, and over half of all euro area countries have no domestic solution for e-commerce payments that is widely accepted. This gap is currently filled by fee-heavy non-European card schemes accounting for two-thirds of card transactions. This reliance is both bad for Europe’s strategic autonomy and often costly for banks.
-Second, building on the digital euro’s status as legal tender, banks can use its infrastructure to provide their account-to-account payment solutions with instant reach throughout the euro area. Think about the USB-C cable we use for charging our phones. Previously, we had a mix of different cables, one for each device, creating inefficiencies and limited compatibility. Standardised adoption of USB-C changed that by introducing a common, universal port. The digital euro would play a similar role for payments in Europe.
-This approach will strengthen the competitive position of digital wallets offered by European banks, enabling them to provide clients with a versatile solution that works seamlessly in all use cases. With a single wallet, bank’s customers will be able to make payments anywhere and banks will retain the full interchange fee without having to rely on X-Pays – payment solutions offered by big tech firms –, which often charge significant fees to banks.
-By this summer, the Eurosystem expects to announce the European standards for the digital euro and then work closely with market participants to help them embed these standards into payment terminals as quickly as possible. However, these standards can only be finalised once the legislation has been adopted, which will provide the certainty needed for their broad deployment across the euro area.
-This legal certainty will enable private payment initiatives to start using the digital euro’s front-end infrastructure even before the digital euro is issued. As merchants upgrade their payment terminals, new devices can be made digital euro ready, allowing European banks to expand the reach and range of use cases of their private solutions even before the ECB issues the first digital euro.
- Risks to financial stability and costs are contained
-Some also worry that the digital euro could put financial stability at risk, and some banks may still be concerned about investment costs. 
-Identifying and assessing risk is a task that ECB Banking Supervision performs daily. Banking supervisors looked carefully – jointly with their Eurosystem colleagues – at whether the digital euro may pose risks to banks’ liquidity positions through deposit outflows and financial stability more broadly. 
-The analysis published last year, based on banks’ own data, confirms that the digital euro would not harm financial stability. First and foremost because, just like cash, the digital euro will not be remunerated. Second, a reverse waterfall functionality reduces the need to keep high digital euro holdings in the first place. Third, there will be limits to the amount of digital euro individuals can hold, while corporates will not be allowed to have any holdings; this will avoid any destabilising deposit outflows, particularly during crises.
-Our analysis shows that, across different holding limits, the impact on deposits, liquidity and profitability is limited during normal times. And even in a severe stress scenario, the impact is manageable and smaller in magnitude than, for example, in the liquidity stress test ECB Banking Supervision conducted back in 2019.
-The digital euro clearly does not put bank liquidity positions and financial stability at risk.
-When it comes to costs, the Eurosystem is committed to keeping development and operating costs of the digital euro as low as possible, while delivering a digital euro that brings value to consumers and merchants. Banks have thus been invited to present their views on potential cost drivers and mitigants. 
-Drawing on the analysis provided by some banks, the ECB identified potential savings from synergies and cost mutualisation. This analysis showed that total investment costs for banks could range from €4 billion to €5.8 billion, or from €1 billion to €1.44 billion annually over four years. This is about one-sixth to one-fifth of the costs mentioned by some external studies.
-Overall, the annual costs over four years correspond to approximately 3.4% of significant banks’ annual IT upgrade budgets. Investment costs may be even lower in reality, as the analysis does not yet factor in internal synergies within banks.
-Finally, when considering costs and implications, it is crucial to account for the counterfactual. 
-Banks currently already lose fees through international card schemes. With big tech mobile payment solutions, banks lose fees and data and, in some instances, even make losses. With stablecoins, they may lose fees, data and stable retail deposits. 
-Compared with the risk of losing business, data and deposits to stablecoins, the digital euro enables banks to deliver payment services that meet the evolving needs of their clients in the digital age and ensures that banks are fairly compensated, pay fewer fees and keep retail deposits as an important funding source. 
-Maintaining close dialogue with banks remains critical
-Transparency and collaboration with banks has been a cornerstone of the digital euro project since its inception, particularly in the Euro Retail Payments Board and many bilateral meetings with banks. This close dialogue continues to be essential for exchanging views, discussing opportunities and concerns and ensuring a level playing field among smaller and larger banks. 
-In the current phase, the Eurosystem aims to take the next step by enhancing collaboration with banks as part of a pilot exercise planned for 2027. 
-The pilot will test and validate the functionality of digital euro infrastructure in real-life conditions and gather evidence to inform future implementation decisions. Participation in the pilot will offer European banks an opportunity to actively contribute to shaping the future of payments in Europe, and to engage directly with the Eurosystem’s operational and technical teams. 
-Participating banks will be well placed to suggest ways to optimise implementation choices such as integration approaches, use of existing components and partners, and internal versus external development, all of which can help manage costs, compliance and capacity needs.
-The Eurosystem will continue to listen, to adjust where needed and to work hand-in-hand with banks as we develop the digital euro. We are determined to make it a shared success.
-The digital euro is necessary for maintaining the healthy, reliable flow of payments through the intricate circulatory system that is our economy. It can bring opportunities for Europe’s banks and the people and businesses that rely on them. And – as underlined by the ongoing global uncertainty – the digital euro is of critical importance for European strategic autonomy and resilience.
-Check out The ECB Blog and subscribe for future posts.
+Travelling and money - Travel.gc.ca 
+ Travelling and money
+Take steps that will help you avoid financial problems that may ruin your trip. Make sure you purchase travel insurance, and most importantly make sure you always carry a backup source of funds in case of emergency or an unexpected delay.
+ On this page
+   Cash 
+   Cards (Credit, debit and pre-paid) 
+   Traveller’s cheques 
+   Travelling with $10,000 or more 
+   Taxes
+
+
+  Cash
+Check with the embassy or consulate in Canada of the country you are planning to visit to make sure you are allowed to import or export its currency. If you are permitted to import its currency, bring enough cash to get by for a couple of days and keep it in a money belt or in several different pockets in case your wallet is lost or stolen or your financial institution accidently freezes your cards. When you arrive at your destination, you can withdraw more cash from an ATM. 
+ Exchanging your money
+The currency exchange rate tells you how much your Canadian money is worth in the local currency. When you exchange your money, you are actually using it to buy or sell foreign currency at a specific price called the exchange rate. You can find the official exchange rate of the currency in the country you will be visiting by using the Bank of Canada’s online currency converter.
+It pays to know your options when dealing with foreign exchange rates. There are a number of ways to manage your finances when you are abroad that will save you a lot of money in exchange fees.
+ Banks
+If you want cash on hand before you leave Canada, you can buy foreign currency from your financial institution over the phone or online. It can be delivered to your local branch for pick up. Exchange rates at banks are slightly better than elsewhere. You can also order currency before you leave on your trip from a number of websites that will ship it to your home within a couple of days.
+ Exchange desks
+If you need cash in an emergency, there are foreign exchange desks at airports and hotels that will exchange Canadian money for the local currency. Fees tend to be very high. Even those advertising no commissions may have hidden fees, making these desks the most expensive places to change money.
+ Black market
+The currency black market forms part of the underground economy in a number of countries. In a currency black market, transactions are almost always in cash, since its participants don’t want to leave any evidence. 
+This illegal or parallel market in foreign exchange operates outside legal banking channels. If you are tempted to take advantage of the currency black market you should be aware that you will be breaking the country’s laws and could be arrested and imprisoned. You are subject to the country’s criminal justice system. Consular officials will not arrange your release from prison.
+ Scams
+Be aware of anyone approaching you on the street offering to exchange your money for a much better rate than a bank. Typical money exchange scams include stealing your money in the process of counting and recounting a pile of bills or mixing your money with currency from another country with a much lower exchange rate. It is safer to go through an authorized agency or a bank. 
+  Cards (Credit, debit and pre-paid)
+ Credit cards
+Use a major international credit card for your big purchases, such as your airplane tickets, hotel bills and restaurant tabs. If you reserve your hotel and rental car on your credit card, the reservation should be guaranteed even if you arrive late.
+Use the credit card instead of cash wherever possible. Credit card issuers typically charge fees for international transactions and you may get the best exchange rate and fees lower than those associated with exchanging cash. However, you should not use your credit card to withdraw money from an ATM, because the fees and interest charges are usually very high.
+Before you leave:
+   Know the expiry dates, account balance and amount of credit available to you on all of your credit cards. Make sure you have enough money in your accounts to cover your trip expenses, plus extra in case of emergency.
+   Make sure your credit card company and financial institution have your up-to-date contact details, including a cellphone number, and information on where and when you will be travelling so that your account isn’t flagged for unusual activity.
+   Check with your financial institution before you leave on your trip. Not all major credit cards are accepted everywhere. Merchants in some destinations prefer to be paid in cash because they must pay a fee to the credit card company. There may be a risk that your credit card will be cloned at some destinations, particularly in restaurants.
+
+
+ Debit cards
+Always use bank-affiliated ATMs when you are outside Canada. Check if your financial institution has international branches or partners in your destination country where you can use your debit card fee-free. Using your debit card to withdraw money from ATMs will cost you extra in fees, but you can minimize them by withdrawing larger amounts less often.
+You should carry some cash to cover daily expenses. Your debit card may not work in every ATM machine or be accepted at stores or restaurants in your destination country. If you are travelling to a rural area, you may not be able to find an ATM that is part of your financial institution’s network, so withdraw enough cash to manage until you are back in a city.
+Due to the potential for fraud and other criminal activity, you should use your credit cards and debit cards with caution. Use ATMs during business hours inside a bank, supermarket, or large commercial building.
+ Pre-paid cards
+Some financial institutions offer pre-paid travel cards in foreign currencies. They may have higher fees than credit and debit cards, so check the terms and conditions and costs before you decide to travel with one. You can usually replace a pre-paid travel card as you would a lost or stolen travellers’ cheque.
+Be aware that pre-paid cards may not be accepted at some hotels and car rental companies, and may be difficult to use at the ATM machines of foreign banks.
+ Dynamic Currency Conversion
+Some shops, restaurants and ATMs give the option of using the currency of the country you are in or having the transaction converted into Canadian currency. Always choose to be charged in the currency of the country you are in. You will pay high conversion rates and transaction fees if they convert to Canadian currency.
+ Save your receipts
+As you travel, save all ATM and transaction receipts in an envelope. Bring them home in your carry-on bag. Save your airline boarding pass to prove your return date. If you need to dispute a transaction, sending a copy of your receipt will speed up the resolution process.
+After you return home, carefully examine your credit and debit card statements and continue to do so for several months. Identity theft and credit card fraud are not confined to Canada. If you notice any unusual charges on your statement, inform your financial institution immediately and request a copy of the receipt.
+  Travellers’ cheques
+Canadian travellers’ cheques are not widely accepted worldwide, but are an option if you don’t want to use credit or debit cards or carry large amounts of cash.
+When possible, order the cheques in the local currency and carry multiple cheques in small denominations. If you can’t order cheques in the currency of your destination country, order them in U.S. funds, which are widely accepted. Sign them as soon as you get them and keep the receipt in a separate location. If they are stolen they can be replaced anywhere in the world, usually within 24 hours.
+Keep a record of your travellers’ cheque numbers, credit card account numbers and expiry dates and the telephone numbers for reporting lost or stolen cards in a safe place. If possible, leave a copy of the list with a family member or friend at home who can help you make telephone calls quickly if your cards are lost or stolen.
+  Travelling with $10,000 or more
+Any time you enter or leave Canada, you must declare any money or monetary instruments, such as stocks, bond or cheques, you are carrying valued at $10,000 or more.
+Travelling with $10,000 or more
+  Taxes
+Canadians who live or work abroad or who travel a lot may still have to pay Canadian and provincial or territorial income taxes.
+If you are planning to be outside Canada for an extended period of time, you should inform the Canada Revenue Agency (CRA) before you go to ask for a determination of your residency status. Your residency status depends on whether you are leaving Canada permanently or only temporarily and the residential ties you keep with Canada and establish in another country:
+You are leaving Canada permanently
+You are leaving Canada temporarily
+Visit International and non-resident taxes for information about income tax requirements that may affect you.
+ Departure tax
+In some countries you must pay a departure tax or service fee at the airport or point of departure. Make sure you set aside enough money in local funds to pay it. 
+Related links
+   Travel Advice and Advisories
+   Financial assistance
+   Overseas fraud: An increasing threat to the safety of Canadians
+
+
+Other resources
+   Proceeds of Crime (Money Laundering) and Terrorist Financing Act
+
+
+
+Date modified: 
+     2024-06-19

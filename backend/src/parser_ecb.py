@@ -23,33 +23,22 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
         excluded_selector= ".ecb-publicationDate, .ecb-authors, .info-box.-blue.-stars.-italic, .related-topics, .title, .ecb-small, .ecb-footnoteinlinetext, .title ul .footnotes, div.footnotes, [data-footnote-id], [id^='footnote-'], .address-box.-top-arrow ",
         markdown_generator = md_generator                           
     )
-    if not html_text:
-        async with AsyncWebCrawler(config=browser_cfg) as crawl: 
+
+    target_url = f"raw:{html_text}" if html_text else url
+    
+    async with AsyncWebCrawler(config=browser_cfg) as crawl: 
             res = await crawl.arun(
-                url = url,
+                url = target_url,
                 config = crawler_cfg)
 
-        if (res.success): 
+    if (res.success): 
             print("parsato")
-
-        else:
-            print("Error: ",res.error_message)
-      
-        res_crawl= res.markdown
 
     else:
-        async with AsyncWebCrawler(config=browser_cfg) as crawl: 
-            res = await crawl.arun(
-                url = f"raw:{html_text}",
-                config = crawler_cfg)
-
-        if (res.success): 
-            print("parsato")
-
-        else:
             print("Error: ",res.error_message)
-                
-        res_crawl= res.markdown
+      
+    res_crawl= res.markdown
+
 
 
     frasi_spia = [
@@ -79,9 +68,16 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
     with open("ecb_5.md", "w", encoding="utf-8") as f:
      f.write(parsed_text)
 
-    title= res.metadata.get('title','Titolo non trovato')
+    extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
 
-    output= {"url": url, "domain": "ecb.europa.eu","title":title,"html_text":res.html,"parsed_text":parsed_text}
+    output = {
+        "url": url, # Manteniamo l'URL originale richiesto dal contratto
+        "domain": "it.wikipedia.org",
+        "title": extracted_title, 
+        "html_text": res.html if res.html else (html_text if html_text else ""),
+        "parsed_text": parsed_text
+    }
+
     return output
         
     

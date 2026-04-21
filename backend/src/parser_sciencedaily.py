@@ -27,9 +27,11 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
         markdown_generator = md_generator                           
     )
 
+    target_url = f"raw:{html_text}" if html_text else url
+
     async with AsyncWebCrawler(config=browser_cfg) as crawl: 
         res = await crawl.arun(
-            url = url,
+            url = target_url,
             config = crawler_cfg)
 
     if (res.success): 
@@ -49,8 +51,16 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
     with open("sciencedaily_5.md", "w", encoding="utf-8") as f:
      f.write(parsed_text)
 
+    extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
 
-    output= {"url": url, "domain": "sciencedaily.com","title":"","html_text":res.html,"parsed_text":parsed_text}
+    output = {
+        "url": url, # Manteniamo l'URL originale richiesto dal contratto
+        "domain": "it.wikipedia.org",
+        "title": extracted_title, 
+        "html_text": res.html if res.html else (html_text if html_text else ""),
+        "parsed_text": parsed_text
+    }
+
     return output
         
     
