@@ -1,11 +1,9 @@
-import urllib.request
 from fastapi import FastAPI, HTTPException, Query
-from typing import List, Optional, Dict, Any
 
 # Importa i modelli Pydantic
 from modelli_pydantic import (
     ParseRequest, ParseResponse, DomainsResponse,
-    GoldStandardResponse, FullGoldStandardResponse, 
+    GoldStandardResponse, FullGoldStandardResponse,
     EvaluateRequest, EvaluateResponse, TokenLevelEval
 )
 
