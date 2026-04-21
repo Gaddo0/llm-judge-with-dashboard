@@ -1,9 +1,11 @@
+
 from fastapi import FastAPI, HTTPException, Query
+
 
 # Importa i modelli Pydantic
 from modelli_pydantic import (
     ParseRequest, ParseResponse, DomainsResponse,
-    GoldStandardResponse, FullGoldStandardResponse,
+    GoldStandardResponse, FullGoldStandardResponse, 
     EvaluateRequest, EvaluateResponse, TokenLevelEval
 )
 
@@ -23,6 +25,7 @@ from parser_travel import parser_travel
 app = FastAPI(title="Minerva API")
 
 # Pattern Dispatcher: Mappa ogni dominio al rispettivo parser
+#La chiave è il dominio, il valore è la funzione di parsing corrispondente.
 PARSER_DISPATCHER = {
     "it.wikipedia.org": parser_wikipedia,
     "sciencedaily.com": parser_sciencedaily,
@@ -49,11 +52,13 @@ async def parse_url(url: str = Query(...)):
     """
     domains = load_domains()
     domain = next((d for d in domains if d in url), None)
+    print(f"Dominio trovato dal JSON: '{domain}'") # <-- AGGIUNGI QUESTA
     
     if not domain:
         raise HTTPException(status_code=400, detail="Dominio non supportato")
         
     parser_function = PARSER_DISPATCHER.get(domain)
+    print(f"parser_function: {parser_function}")
     
     try:
         # Passiamo solo l'URL. Il parser usa crawl4ai per scaricare ed estrarre tutto

@@ -5,9 +5,6 @@ import re
 
 async def parser_wikipedia(url: str, html_text: str = None) -> dict:
 
-    
-    #url =  "https://it.wikipedia.org/wiki/Breaking_Bad"
-
     md_generator = DefaultMarkdownGenerator(
         options = {
             "ignore_links": True,
@@ -15,7 +12,8 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
         }
     )
 
-    browser_cfg = BrowserConfig(headless= False, text_mode = True)
+    # RISOLTO: Modificato in headless=True per funzionare con le API
+    browser_cfg = BrowserConfig(headless=True, text_mode=True)
 
     crawler_cfg = CrawlerRunConfig(
         cache_mode = CacheMode.BYPASS,
@@ -27,52 +25,42 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
         markdown_generator = md_generator                           
     )
 
+    # RISOLTO: Gestione corretta dell'html_text per la POST /parse
+    target_url = f"raw:{html_text}" if html_text else url
+
     async with AsyncWebCrawler(config=browser_cfg) as crawl: 
         res = await crawl.arun(
-            url = url,
+            url = target_url,
             config = crawler_cfg)
 
-    if (res.success): 
+    if res.success: 
         print("parsato")
-
     else:
-        print("Error: ",res.error_message)
+        print("Error: ", res.error_message)
 
-    
-    
-    res_crawl= res.markdown
-
-    import re
+    res_crawl = res.markdown
 
     pattern_fine_pagina = r'\n##\s*(?:Note|Voci correlate|Altri progetti|Collegamenti esterni|Bibliografia|Fonti)'
 
-# Tagliamo il testo esattamente dove inizia una di queste sezioni.
-# re.split taglia il testo in più pezzi. A noi serve solo il primo pezzo (indice [0]),
-# ovvero tutto l'articolo VERO prima che iniziassero le note!
+    # Parsing del testo
     parsed_text = re.split(pattern_fine_pagina, res_crawl, flags=re.IGNORECASE)[0]
-
-
-# Questa magia trasforma "[scoperta](https://...)" in "scoperta"
     parsed_text = re.sub(r'\*+', '', parsed_text)
     parsed_text = re.sub('#+', '', parsed_text)
     parsed_text = re.sub('_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
     
-   
-
-
-
-
-
-
-
+    # Salvataggio debug
     with open("wikipedia_5.md", "w", encoding="utf-8") as f:
         f.write(parsed_text)
 
+    # Estrazione dinamica del titolo (se possibile) e fix del dizionario
+    extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
 
-    output= {"url": url, "domain": "it.wikipedia.org","title":"","html_text":res.html,"parsed_text":parsed_text}
+    output = {
+        "url": url, # Manteniamo l'URL originale richiesto dal contratto
+        "domain": "it.wikipedia.org",
+        "title": extracted_title, 
+        "html_text": res.html if res.html else (html_text if html_text else ""),
+        "parsed_text": parsed_text
+    }
     return output
-        
-    
-
-#asyncio.run(parser_wikipedia("https://it.wikipedia.org/wiki/Breaking_Bad")))
