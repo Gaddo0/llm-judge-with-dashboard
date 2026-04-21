@@ -38,7 +38,9 @@ def get_gs_urls() -> List[str]:
 @app.get("/")
 def index(request: Request):
     return templates.TemplateResponse(
-        "index.html", {"request":request, "gs_urls": get_gs_urls()}
+        request = request,
+        name = "index.html", 
+        context = {"request":request, "gs_urls": get_gs_urls()}
     )
 
 @app.post("/")
@@ -72,8 +74,9 @@ def process_url(request: Request, url: str = Form(...)):
         error_msg = f"Errore di comunicazione col server di logica: {e}"
 
     return templates.TemplateResponse(
-        "index.html",
-        {
+        request = request,
+        name = "index.html",
+        context = {
             "request": request,
             "gs_urls": get_gs_urls(),
             "selected_url": url,

@@ -40,9 +40,9 @@
 
                 {% if metrics %}
                 <div class="metrics-dashboard">
-                    <div class="metric-card"><span>Precision</span><strong>{{ "%.2f|format(metrics.precision) }}</strong></div>
-                    <div class="metric-card"><span>Recall</span><strong>{{ "%.2f|format(metrics.recall) }}</strong></div>
-                    <div class="metric-card"><span>F1</span><strong>{{ "%.2f|format(metrics.f1) }}</strong></div>
+                    <div class="metric-card"><span>Precision</span><strong>{{ "%.2f"|format(metrics.precision) }}</strong></div>
+                    <div class="metric-card"><span>Recall</span><strong>{{ "%.2f"|format(metrics.recall) }}</strong></div>
+                    <div class="metric-card"><span>F1</span><strong>{{ "%.2f"|format(metrics.f1) }}</strong></div>
                 </div>
                 {% endif %}
 
