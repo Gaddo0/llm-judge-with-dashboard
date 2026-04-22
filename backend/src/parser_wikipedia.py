@@ -33,12 +33,13 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
             url = target_url,
             config = crawler_cfg)
 
-    if res.success: 
-        print("parsato")
-    else:
-        print("Error: ", res.error_message)
-
+    if not res.success:
+        # Lanciamo una ConnectionError per segnalare che è un problema di raggiungibilità
+        raise ConnectionError(f"Impossibile scaricare la pagina: {res.error_message}")
+    
     res_crawl = res.markdown
+    if not res_crawl: # Sicurezza extra se il markdown generato è vuoto
+        res_crawl = ""
 
     pattern_fine_pagina = r'\n##\s*(?:Note|Voci correlate|Altri progetti|Collegamenti esterni|Bibliografia|Fonti)'
 
@@ -49,9 +50,6 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
     parsed_text = re.sub('_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
     
-    # Salvataggio debug
-    with open("wikipedia_5.md", "w", encoding="utf-8") as f:
-        f.write(parsed_text)
 
     # Estrazione dinamica del titolo (se possibile) e fix del dizionario
     extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
@@ -60,7 +58,7 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
         "url": url, # Manteniamo l'URL originale richiesto dal contratto
         "domain": "it.wikipedia.org",
         "title": extracted_title, 
-        "html_text": res.html if res.html else (html_text if html_text else ""),
+        "html_text": html_text if html_text else (res.html or ""),
         "parsed_text": parsed_text
     }
     return output

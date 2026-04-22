@@ -61,11 +61,13 @@ async def parse_url(url: str = Query(...)):
     print(f"parser_function: {parser_function}")
     
     try:
-        # Passiamo solo l'URL. Il parser usa crawl4ai per scaricare ed estrarre tutto
-        parser_result = await parser_function(url=url) 
+        parser_result = await parser_function(url=url)
+    except ConnectionError as e:
+        # Se l'URL non è raggiungibile
+        raise HTTPException(status_code=404, detail=f"URL irraggiungibile: {str(e)}")
     except Exception as e:
-        raise HTTPException(status_code=404, detail=f"Errore durante l'accesso o il parsing: {str(e)}")
-    
+        # Se il parser ha un bug interno
+        raise HTTPException(status_code=500, detail=f"Errore del parser: {str(e)}")
     return ParseResponse(**parser_result)
 
 

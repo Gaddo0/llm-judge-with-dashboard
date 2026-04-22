@@ -4,8 +4,15 @@ WORKDIR /app
 
 RUN pip install --upgrade pip
 
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Installa solo Chromium (per risparmiare spazio e tempo di build)
+RUN playwright install chromium
+# Installa le librerie di sistema Linux necessarie per far girare Chromium
+RUN playwright install-deps
+# ------------------------------------------
 
 COPY . .
 
