@@ -1,6 +1,8 @@
 services:
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/dockerfile
     ports:
       - "8003:8003"
     container_name: backend

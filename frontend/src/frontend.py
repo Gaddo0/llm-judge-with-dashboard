@@ -80,7 +80,7 @@ def process_url(request: Request, url: str = Form(...)):
             "request": request,
             "gs_urls": get_gs_urls(),
             "selected_url": url,
-            "parsed_data": parsed_data,
+            "parsed": parsed_data,
             "gold": gold_data,
             "metrics":metrics,
             "error": error_msg
