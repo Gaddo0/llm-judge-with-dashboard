@@ -26,7 +26,7 @@ def get_gs_urls() -> List[str]:
         lista_domini = richiesta_domini.json().get("domains", [])
 
         for d in lista_domini:
-            richiesta_gs = requests.get(f"{API_BASE_URL}/full_gold_standard", params={"domain":d})
+            richiesta_gs = requests.get(f"{API_BASE_URL}/full_gs", params={"domain":d})
             if richiesta_gs.status_code == 200:
                 lista_gs = richiesta_gs.json().get("gold_standard", [])
                 for item in lista_gs:
@@ -81,8 +81,8 @@ def process_url(request: Request, url: str = Form(...)):
             "gs_urls": get_gs_urls(),
             "selected_url": url,
             "parsed_data": parsed_data,
-            "gold_data": gold_data,
+            "gold": gold_data,
             "metrics":metrics,
-            "error_msg": error_msg
+            "error": error_msg
         }
     )

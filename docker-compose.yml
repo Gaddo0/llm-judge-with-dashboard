@@ -4,13 +4,6 @@ services:
     ports:
       - "8003:8003"
     container_name: backend
-    volumes:
-      # Colleghiamo i file esterni della root dentro la cartella /app del container
-      - ./domains.json:/app/domains.json
-      - ./gs_data:/app/gs_data
-      # Colleghiamo anche il codice sorgente (così se modifichi il file .py non devi riavviare tutto)
-      - ./backend/src:/app/src
-
   frontend:
     build: ./frontend
     ports:

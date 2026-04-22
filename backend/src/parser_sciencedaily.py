@@ -24,17 +24,17 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
         word_count_threshold=15,
         css_selector= "#headline, #subtitle, .dl-horizontal.dl-custom, .col-md-8.col-md-push-4",
         excluded_selector= "#date_posted, #source, .no-print, .fullstory",
-        markdown_generator = md_generator                           
+        markdown_generator = md_generator
     )
 
     target_url = f"raw:{html_text}" if html_text else url
 
-    async with AsyncWebCrawler(config=browser_cfg) as crawl: 
+    async with AsyncWebCrawler(config=browser_cfg) as crawl:
         res = await crawl.arun(
             url = target_url,
             config = crawler_cfg)
 
-    if (res.success): 
+    if (res.success):
         print("parsato")
 
 
@@ -43,26 +43,21 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
 
     
     res_crawl= res.markdown
-# Questa magia trasforma "[scoperta](https://...)" in "scoperta"
+
     parsed_text = re.sub('\*+', '', res_crawl)
     parsed_text = re.sub('#+', '', parsed_text)
     parsed_text = re.sub('(?i)credit.*', '', parsed_text)
 
-    with open("sciencedaily_5.md", "w", encoding="utf-8") as f:
-     f.write(parsed_text)
 
     extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
 
     output = {
         "url": url, # Manteniamo l'URL originale richiesto dal contratto
         "domain": "it.wikipedia.org",
-        "title": extracted_title, 
+        "title": extracted_title,
         "html_text": res.html if res.html else (html_text if html_text else ""),
         "parsed_text": parsed_text
     }
 
     return output
-        
-    
 
-#asyncio.run(parser_sciencedaily("https://www.sciencedaily.com/releases/2026/04/260413043129.htm"))

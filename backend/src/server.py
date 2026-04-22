@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query
 # Importa i modelli Pydantic
 from modelli_pydantic_backend import (
     ParseRequest, ParseResponse, DomainsResponse,
-    GoldStandardResponse, FullGoldStandardResponse, 
+    GoldStandardResponse, FullGoldStandardResponse,
     EvaluateRequest, EvaluateResponse, TokenLevelEval
 )
 
@@ -18,10 +18,7 @@ from parser_sciencedaily import parser_sciencedaily
 from parser_ecb import parser_ecb
 from parser_travel import parser_travel
 
-# ==========================================
 # 1. INIZIALIZZAZIONE APP E DISPATCHER
-# ==========================================
-
 app = FastAPI(title="Minerva API")
 
 # Pattern Dispatcher: Mappa ogni dominio al rispettivo parser
@@ -33,10 +30,7 @@ PARSER_DISPATCHER = {
     "travel.gc.ca": parser_travel
 }
 
-# ==========================================
 # 2. ENDPOINT RELATIVI AI DOMINI E AL PARSING
-# ==========================================
-
 @app.get("/domains", response_model=DomainsResponse)
 def get_domains():
     """Restituisce la lista dei domini supportati caricati dal file JSON."""
@@ -62,7 +56,7 @@ async def parse_url(url: str = Query(...)):
     
     try:
         # Passiamo solo l'URL. Il parser usa crawl4ai per scaricare ed estrarre tutto
-        parser_result = await parser_function(url=url) 
+        parser_result = await parser_function(url=url)
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Errore durante l'accesso o il parsing: {str(e)}")
     
@@ -94,9 +88,8 @@ async def parse_post_endpoint(payload: ParseRequest):
     return ParseResponse(**parser_result)
 
 
-# ==========================================
+
 # 3. ENDPOINT RELATIVI AL GOLD STANDARD
-# ==========================================
 
 @app.get("/gold_standard", response_model=GoldStandardResponse)
 def get_gold_standard(url: str = Query(...)):
@@ -137,9 +130,7 @@ def get_full_gs(domain: str = Query(...)):
     return FullGoldStandardResponse(gold_standard=gs_list)
 
 
-# ==========================================
 # 4. ENDPOINT RELATIVI ALLA VALUTAZIONE
-# ==========================================
 
 @app.post("/evaluate", response_model=EvaluateResponse)
 def evaluate_texts(payload: EvaluateRequest):
@@ -172,7 +163,7 @@ async def full_gs_eval(domain: str = Query(...)):
     for entry in gs_list:
         gold_text = entry.get("gold_text", "")
         url = entry.get("url", "")
-        html_text = entry.get("html_text", "") 
+        html_text = entry.get("html_text", "")
         
         try:
             parser_result = await parser_function(url=url, html_text=html_text)
