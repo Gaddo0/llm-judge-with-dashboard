@@ -3,7 +3,7 @@ from fastapi import FastAPI, HTTPException, Query
 
 
 # Importa i modelli Pydantic
-from modelli_pydantic import (
+from modelli_pydantic_backend import (
     ParseRequest, ParseResponse, DomainsResponse,
     GoldStandardResponse, FullGoldStandardResponse, 
     EvaluateRequest, EvaluateResponse, TokenLevelEval

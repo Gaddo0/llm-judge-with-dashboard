@@ -1,6 +1,5 @@
 fastapi
 uvicorn
-jinja2
-requests
-python-multipart
+pydantic
 crawl4ai
+python-multipart

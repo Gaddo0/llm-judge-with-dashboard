@@ -1,14 +1,14 @@
-import os
+from pathlib import Path
 import json
-import re
 
 # Salgo di due cartelle per arrivare alla root del progetto (gs_eval.py -> root -> backend -> PROGETTO)
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DOMAINS_FILE = os.path.join(BASE_DIR, "domains.json")
-GS_DIR = os.path.join(BASE_DIR, "gs_data")
+BACKEND_DIR = Path(__file__).parent
+PROJECT_DIR = BACKEND_DIR.parent
+DOMAINS_FILE = PROJECT_DIR / "domains.json"
+GS_DIR = PROJECT_DIR / "gs_data"
 #Stampo i percorsi per verificare che siano corretti
-#print(f"Domain file path: {DOMAINS_FILE}")
-#print(f"GS directory path: {GS_DIR}")
+print(f"Domain file path: {DOMAINS_FILE}")
+print(f"GS directory path: {GS_DIR}")
 
 def load_domains() -> list:
     """Legge il file domains.json e restituisce la lista dei domini."""
@@ -25,7 +25,7 @@ def load_full_gs(domain: str) -> list:
     #DA AGGIUSTARE STA COSA
     filename = f"{domain.replace('.', '_')}_gs.json" 
     # Uniamo la stringa della cartella con il nome del file
-    filepath = f"{GS_DIR}/{filename}"
+    filepath = GS_DIR / filename
     
     
     try:
@@ -43,13 +43,8 @@ def calculate_token_level_eval(parsed_text: str, gold_text: str) -> dict:
     if not gold_text:
         gold_text = ""
     
-    # 1. RIMOZIONE MARKDOWN E PUNTEGGIATURA
-    # Sostituisce tutto ciò che NON è una lettera o un numero (\w) o uno spazio (\s) con uno spazio vuoto.
-    # Così "**Testo!**" diventa semplicemente " testo "
-    #clean_parsed = re.sub(r'[^\w\s]', ' ', parsed_text).lower() questi vanno nel parser
-    #clean_gold = re.sub(r'[^\w\s]', ' ', gold_text).lower()
     
-    # 2. CREAZIONE DEI TOKEN
+    #1 CREAZIONE DEI TOKEN
     tokens_estratti = set(parsed_text.split())
     tokens_gs = set(gold_text.split())
     
