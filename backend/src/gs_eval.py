@@ -11,12 +11,15 @@ print(f"Domain file path: {DOMAINS_FILE}")
 print(f"GS directory path: {GS_DIR}")
 
 def load_domains() -> list:
-    """Legge il file domains.json e restituisce la lista dei domini."""
     try:
         with open(DOMAINS_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
             return data.get("domains", [])
     except FileNotFoundError:
+        print(f"ERRORE CRITICO: Il file {DOMAINS_FILE} non esiste dentro il container!")
+        return []
+    except Exception as e:
+        print(f"ERRORE di lettura o formato JSON: {e}")
         return []
 
 def load_full_gs(domain: str) -> list:
