@@ -31,12 +31,13 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
                 url = target_url,
                 config = crawler_cfg)
 
-    if (res.success):
-            print("parsato")
-
-    else:
-            print("Error: ",res.error_message)
-    res_crawl= res.markdown
+    if not res.success:
+        # Lanciamo una ConnectionError per segnalare che è un problema di raggiungibilità
+        raise ConnectionError(f"Impossibile scaricare la pagina: {res.error_message}")
+    
+    res_crawl = res.markdown
+    if not res_crawl: # Sicurezza extra se il markdown generato è vuoto
+        res_crawl = ""
 
 
 
@@ -68,7 +69,7 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
         "url": url, # Manteniamo l'URL originale richiesto dal contratto
         "domain": "it.wikipedia.org",
         "title": extracted_title,
-        "html_text": res.html if res.html else (html_text if html_text else ""),
+        "html_text": html_text if html_text else (res.html or ""),
         "parsed_text": parsed_text
     }
 
