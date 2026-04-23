@@ -67,7 +67,7 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
 
     output = {
         "url": url, # Manteniamo l'URL originale richiesto dal contratto
-        "domain": "it.wikipedia.org",
+        "domain": "ecb.europa.eu",
         "title": extracted_title,
         "html_text": html_text if html_text else (res.html or ""),
         "parsed_text": parsed_text

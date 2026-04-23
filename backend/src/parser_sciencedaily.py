@@ -54,7 +54,7 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
 
     output = {
         "url": url, # Manteniamo l'URL originale richiesto dal contratto
-        "domain": "it.wikipedia.org",
+        "domain": "sciencedaily.com",
         "title": extracted_title,
         "html_text": html_text if html_text else (res.html or ""),
         "parsed_text": parsed_text
