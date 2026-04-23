@@ -16,7 +16,6 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
 
     crawler_cfg = CrawlerRunConfig(
         cache_mode = CacheMode.BYPASS,
-        #excluded_tags=['label'],
         exclude_external_links=True,
         word_count_threshold=15,
         css_selector= "title,main ",

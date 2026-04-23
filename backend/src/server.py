@@ -166,10 +166,17 @@ async def full_gs_eval(domain: str = Query(...)):
         gold_text = entry.get("gold_text", "")
         url = entry.get("url", "")
         html_text = entry.get("html_text", "")
-        
+
+        #DEBUGGING OUTPUT
+        print(f"Valutazione in corso per URL: {url}")
+        print(f"Gold Text: {gold_text[:100]}...")
+        print(f"HTML Text: {html_text[:100]}...")
+    
         try:
             parser_result = await parser_function(url=url, html_text=html_text)
             parsed_text = parser_result.get("parsed_text", "")
+            #DEBUGGING OUTPUT
+            print(f"Parsed Text: {parsed_text[:100]}...")
         except Exception:
             parsed_text = ""
         
