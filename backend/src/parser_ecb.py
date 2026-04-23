@@ -12,7 +12,7 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
         }
     )
 
-    browser_cfg = BrowserConfig(headless= False, text_mode = True)
+    browser_cfg = BrowserConfig(headless= True, text_mode = True)
 
     crawler_cfg = CrawlerRunConfig(
         cache_mode = CacheMode.BYPASS,
