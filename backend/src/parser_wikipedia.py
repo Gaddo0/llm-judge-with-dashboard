@@ -48,6 +48,7 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
     parsed_text = re.sub('#+', '', parsed_text)
     parsed_text = re.sub('_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
+    parsed_text = re.sub(r'\|+', ' ', parsed_text)
 
     # Estrazione dinamica del titolo (se possibile) e fix del dizionario
     extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
