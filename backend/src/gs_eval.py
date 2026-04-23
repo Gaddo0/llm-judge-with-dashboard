@@ -26,7 +26,6 @@ def load_domains() -> list:
 def load_full_gs(domain: str) -> list:
     """Legge il file JSON del Gold Standard per un dominio specifico."""
     # Sostituisce il punto con l'underscore per il nome del file, ad esempio "dominio1.com" diventa "dominio1_com_gs.json"
-    #DA AGGIUSTARE STA COSA
     filename = f"{domain.replace('.', '_')}_gs.json"
     # Uniamo la stringa della cartella con il nome del file
     filepath = GS_DIR / filename
