@@ -25,8 +25,8 @@ app = FastAPI(title="Minerva API")
 #La chiave è il dominio, il valore è la funzione di parsing corrispondente.
 PARSER_DISPATCHER = {
     "it.wikipedia.org": parser_wikipedia,
-    "sciencedaily.com": parser_sciencedaily,
-    "ecb.europa.eu": parser_ecb,
+    "www.sciencedaily.com": parser_sciencedaily,
+    "www.ecb.europa.eu": parser_ecb,
     "travel.gc.ca": parser_travel
 }
 
