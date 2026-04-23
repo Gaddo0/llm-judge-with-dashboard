@@ -1,3 +1,4 @@
+
 from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 import re
@@ -40,7 +41,6 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
         res_crawl = ""
 
 
-
     frasi_spia = [
         r"Report a problem on this page",
         r"Share this page",
@@ -72,3 +72,6 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
     }
 
     return output
+
+
+
