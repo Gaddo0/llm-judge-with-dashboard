@@ -36,7 +36,7 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
     
     res_crawl = res.markdown
     if not res_crawl: # Sicurezza extra se il markdown generato è vuoto
-        res_crawl = "" 
+        res_crawl = ""
 
 
     frasi_spia = [

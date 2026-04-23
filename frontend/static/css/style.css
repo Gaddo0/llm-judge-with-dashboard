@@ -1,6 +1,6 @@
 /*Home*/
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "Times New Roman", Times, sans-serif, serif;
     background-color: #f8f9fa;
     color: #333;
     margin: 0;
@@ -108,7 +108,10 @@ input[type="text"], select{
     overflow-y: auto;
 }
 
-.gold-highlight { background-color: #fff9db; border-color: #ffe066; }
+.gold-highlight {
+    background-color: #fff9db;
+    border-color: #ffe066;
+}
 
 pre {
     white-space: pre-wrap;

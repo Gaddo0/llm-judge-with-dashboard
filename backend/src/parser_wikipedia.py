@@ -24,7 +24,6 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
         markdown_generator = md_generator
     )
 
-    # RISOLTO: Gestione corretta dell'html_text per la POST /parse
     target_url = f"raw:{html_text}" if html_text else url
 
     async with AsyncWebCrawler(config=browser_cfg) as crawl:
@@ -49,6 +48,7 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
     parsed_text = re.sub('_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
     parsed_text = re.sub(r'\|+', ' ', parsed_text)
+    parsed_text = parsed_text.replace('|', ' ')
 
     # Estrazione dinamica del titolo (se possibile) e fix del dizionario
     extracted_title = getattr(res, 'title', 'Titolo Non Trovato')

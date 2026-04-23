@@ -1,7 +1,7 @@
 
 from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
-import re 
+import re
 
 async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
 
