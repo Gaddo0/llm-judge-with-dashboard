@@ -54,15 +54,26 @@ def calculate_token_level_eval(parsed_text: str, gold_text: str) -> dict:
     # 3. CALCOLO METRICHE
     intersezione = len(tokens_estratti.intersection(tokens_gs))
     
-    precision = intersezione / len(tokens_estratti) if len(tokens_estratti) > 0 else 0.0
-    recall = intersezione / len(tokens_gs) if len(tokens_gs) > 0 else 0.0
-    if precision + recall > 0:
-        f1 = (2 * precision * recall) / (precision + recall)
+    # Calcolo Precision
+    if len(tokens_estratti) > 0:
+        precision = intersezione / len(tokens_estratti)
     else:
-        f1 = 0.0
+        precision = 0.0
+
+    # Calcolo Recall
+    if len(tokens_gs) > 0:
+        recall = intersezione / len(tokens_gs)
+    else:
+        recall = 0.0
+
+    # Calcolo F1-Score
+    if (precision + recall) > 0:
+        f1_score = 2 * (precision * recall) / (precision + recall)
+    else:
+        f1_score = 0.0
     
     return {
         "precision": round(precision, 4),
         "recall": round(recall, 4),
-        "f1": round(f1, 4)
+        "f1": round(f1_score, 4)
     }
