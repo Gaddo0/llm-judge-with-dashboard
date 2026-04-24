@@ -106,34 +106,21 @@ Il modulo backend espone le API REST con la libreria FastAPI ed è il "motore" d
 \end{itemize}
 
 \subsection{Frontend (UI)}
-Sviluppato in python, HTML, CSS e motorizzato con Jinja2. Si affaccia sulla porta 8004 ed ha il compito di raccogliere l'input dell'utente, inoltrare la richiesta HTTP al backend e renderizzare visivamente la risposta (mostrando il testo estratto, le metriche e il debug dell'HTML).
+Sviluppato in Python, HTML e CSS, e motorizzato con Jinja2. Si affaccia sulla porta 8004 ed ha il compito di raccogliere l'input dell'utente, inoltrare la richiesta HTTP al backend e renderizzare visivamente la risposta. La sua struttura interna è così divisa:
+\begin{itemize}
+    \item \textbf{Src (\texttt{frontend.py}):} Un'applicazione FastAPI leggera che funge da client. Interroga il backend tramite la libreria \texttt{requests} e passa i dati formattati al motore di templating.
+    \item \textbf{Template (\texttt{index.html}):} Struttura visiva della dashboard, sfrutta Jinja2 per mostrare dinamicamente il testo estratto, il testo di riferimento e la tabella delle metriche in base allo stato della risposta.
+    \item \textbf{Stili (\texttt{style.css}):} Foglio di stile dedicato alla presentazione grafica, inserito esclusivamente per rendere gradevole la leggibilità.
+\end{itemize}
 
 \subsection{GS Data (Gold Standard)}
-Contine tutti i file in formato JSON con le informazioni utili alla valutazione delle performance. In particolare per ogni pagina da analizzare mostra "url", "domain", "title", "html\_text" e "gold\_text".
+Contiene tutti i file in formato JSON necessari per la valutazione delle performance. Per ogni pagina da analizzare, il file definisce i metadati ("url", "domain" e "title"), la pagina grezza scaricata ("html\_text") e soprattutto il "gold\_text", ovvero il corpo della pagina, ripulito a mano da formattazioni extra.
 
 \subsection{Infrastruttura (Docker Compose)}
-La comunicazione è delegata al file \texttt{docker-compose.yml}, che ha la responsabilità di definire, buildare e mettere in comunicazione sulla stessa rete i due container, garantendo che i file condivisi (come il file \texttt{domains.json}) siano accessibili in modo sicuro.
+La comunicazione è delegata al file \texttt{docker-compose.yml}, che ha la responsabilità di definire, eseguire la build e mettere in comunicazione sulla stessa rete i due container. La configurazione garantisce che il frontend si avvii solo in dipendenza del backend e gestisce il \textit{Build Context} a livello di root. Questa impostazione garantisce che i file condivisi (come \texttt{domains.json} e i dati GS) siano accessibili in modo nativo e sicuro al backend.
 
 \section{Valutazione Parser}
 La valutazione delle performance dei parser è stata condotta in modo automatico interrogando l'endpoint \texttt{/full\_gs\_eval}. Elabora ricorsivamente tutti i link presenti nel Gold Standard per un dato dominio e calcola la media delle metriche a livello di token.
-I risultati medi ottenuti sul dataset per i 4 domini analizzati sono riassunti nella Tabella \ref{tab:risultati}. 
-
-\begin{table}[h]
-\centering
-\begin{tabular}{|l|c|c|c|}
-\hline
-\textbf{Dominio} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
-\hline
-it.wikipedia.org & 0.00 & 0.00 & 0.00 \\
-sciencedaily.com & 0.00 & 0.00 & 0.00 \\
-ecb.europa.eu & 0.00 & 0.00 & 0.00 \\
-travel.gc.ca & 0.00 & 0.00 & 0.00 \\
-\hline
-\end{tabular}
-\caption{Risultati medi delle metriche per dominio.}
-\label{tab:risultati}
-\end{table}
-
 L'utilizzo di \textit{Crawl4Ai} associato a regole di esclusione selettive ha permesso di raggiungere valori elevati di \textit{Recall}, assicurando la corretta estrazione del "core text", mantenendo comunque una \textit{Precision} molto stabile rispetto al riferimento testuale.
 
 \end{document}
