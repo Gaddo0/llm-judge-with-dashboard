@@ -115,7 +115,7 @@ def get_gold_standard(url: str = Query(...)):
     return GoldStandardResponse(**entry)
 
 
-@app.get("/full_gs", response_model=FullGoldStandardResponse)
+@app.get("/full_gold_standard", response_model=FullGoldStandardResponse)
 def get_full_gs(domain: str = Query(...)):
     """
     Restituisce l'intero Gold Standard per un determinato dominio.
