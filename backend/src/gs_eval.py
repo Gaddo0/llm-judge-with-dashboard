@@ -48,8 +48,8 @@ def calculate_token_level_eval(parsed_text: str, gold_text: str) -> dict:
     
     
     #1 CREAZIONE DEI TOKEN
-    tokens_estratti = set(parsed_text.split())
-    tokens_gs = set(gold_text.split())
+    tokens_estratti = set(parsed_text.lower().split())
+    tokens_gs = set(gold_text.lower().split())
     
     # 3. CALCOLO METRICHE
     intersezione = len(tokens_estratti.intersection(tokens_gs))
