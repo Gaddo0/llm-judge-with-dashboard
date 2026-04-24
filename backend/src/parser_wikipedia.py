@@ -19,7 +19,7 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
         excluded_tags=['header','footer','figure'],
         exclude_external_links=True,
         word_count_threshold=15,
-        css_selector= ".mw-content-ltr.mw-parser-output",
+        css_selector= "#firstHeading, .mw-content-ltr.mw-parser-output",
         excluded_selector= "#mwfg, .infobox.sinottico",
         markdown_generator = md_generator
     )
@@ -44,7 +44,6 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
     # Parsing del testo
     parsed_text = re.split(pattern_fine_pagina, res_crawl, flags=re.IGNORECASE)[0]
     parsed_text = re.sub(r'\*+', '', parsed_text)
-    parsed_text = re.sub('#+', '', parsed_text)
     parsed_text = re.sub('_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
     parsed_text = re.sub(r'\|+', ' ', parsed_text)
