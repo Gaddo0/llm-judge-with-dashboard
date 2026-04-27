@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import re
 
 # Salgo di due cartelle per arrivare alla root del progetto (gs_eval.py -> root -> backend -> PROGETTO)
 SRC_DIR = Path(__file__).parent
@@ -48,8 +49,8 @@ def calculate_token_level_eval(parsed_text: str, gold_text: str) -> dict:
     
     
     #1 CREAZIONE DEI TOKEN
-    tokens_estratti = set(parsed_text.lower().split())
-    tokens_gs = set(gold_text.lower().split())
+    tokens_estratti = set(re.findall(r'\b\w+\b', parsed_text.lower()))
+    tokens_gs = set(re.findall(r'\b\w+\b', gold_text.lower()))
     
     # 3. CALCOLO METRICHE
     intersezione = len(tokens_estratti.intersection(tokens_gs))
