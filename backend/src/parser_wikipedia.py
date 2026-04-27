@@ -43,7 +43,7 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
 
     # Parsing del testo
     parsed_text = re.split(pattern_fine_pagina, res_crawl, flags=re.IGNORECASE)[0]
-    parsed_text = re.sub(r'\*+', '', parsed_text)
+    #parsed_text = re.sub(r'\*+', '', parsed_text)
     parsed_text = re.sub('_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
     parsed_text = re.sub(r'\|+', ' ', parsed_text)

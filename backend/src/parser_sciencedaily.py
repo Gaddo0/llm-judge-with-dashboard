@@ -41,10 +41,14 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
         res_crawl = ""
 
     
-    res_crawl= res.markdown
+    res_crawl = res.markdown
+    if not res_crawl:
+        res_crawl = ""
 
-    parsed_text = re.sub('\*+', '', res_crawl)
-    #parsed_text = re.sub('#+', '', parsed_text)
+    # Inizializziamo correttamente la variabile!
+    parsed_text = res_crawl
+
+    # Applichiamo l'unica pulizia rimasta
     parsed_text = re.sub('(?i)credit.*', '', parsed_text)
 
 
@@ -52,7 +56,7 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
 
     output = {
         "url": url, # Manteniamo l'URL originale richiesto dal contratto
-        "domain": "sciencedaily.com",
+        "domain": "www.sciencedaily.com",
         "title": extracted_title,
         "html_text": html_text if html_text else (res.html or ""),
         "parsed_text": parsed_text
