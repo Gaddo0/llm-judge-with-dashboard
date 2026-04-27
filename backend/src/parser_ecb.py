@@ -15,14 +15,19 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
         }
     )
 
+    """
+    Configurazione crawler e browser per ricerca più precisa. La ricerca avviene solo nelle sezioni
+    rilevanti 
+    """
+
     browser_cfg = BrowserConfig(headless= True, text_mode = True)
 
     crawler_cfg = CrawlerRunConfig(
         cache_mode = CacheMode.BYPASS,
         exclude_external_links=True,
         word_count_threshold=15,
-        css_selector= "title,main ",
-        excluded_selector= ".ecb-publicationDate, .ecb-authors, .info-box.-blue.-stars.-italic, .related-topics, .title, .ecb-small, .ecb-footnoteinlinetext, .title ul .footnotes, div.footnotes, [data-footnote-id], [id^='footnote-'], .address-box.-top-arrow ",
+        css_selector= "title,main ", #cerca solo in questi tag/id/classi
+        excluded_selector= ".ecb-publicationDate, .ecb-authors, .info-box.-blue.-stars.-italic, .related-topics, .title, .ecb-small, .ecb-footnoteinlinetext, .title ul .footnotes, div.footnotes, [data-footnote-id], [id^='footnote-'], .address-box.-top-arrow ", #tag/classi/id esclusi
         markdown_generator = md_generator
     )
 
@@ -32,6 +37,8 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
             res = await crawl.arun(
                 url = target_url,
                 config = crawler_cfg)
+            
+    # Gestione errori        
 
     if not res.success:
         raise ConnectionError(f"Impossibile scaricare la pagina: {res.error_message}")
@@ -39,6 +46,8 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
     res_crawl = res.markdown
     if not res_crawl:
         res_crawl = ""
+
+    #Parsing testo    
 
     frasi_spia = [
     r"This blog post was published as",
@@ -51,9 +60,7 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
     ]
 
     pattern_pubblicita = '|'.join(frasi_spia)
-    
     parsed_text = re.split(pattern_pubblicita, res_crawl, flags=re.IGNORECASE)[0]
-    
     parsed_text = re.sub('_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
 

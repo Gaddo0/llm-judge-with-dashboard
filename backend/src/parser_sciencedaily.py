@@ -15,24 +15,31 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
         }
     )
 
+    """
+    Configurazione crawler e browser per ricerca più precisa. La ricerca avviene solo nelle sezioni
+    rilevanti 
+    """
+
     browser_cfg = BrowserConfig(headless= True, text_mode = True)
 
     crawler_cfg = CrawlerRunConfig(
         cache_mode = CacheMode.BYPASS,
-        excluded_tags=['header','dt','dd'],
+        excluded_tags=['header','dt','dd'], #esclude questi tag
         exclude_external_links=True,
         word_count_threshold=15,
-        css_selector= "#headline, #subtitle, .dl-horizontal.dl-custom, .col-md-8.col-md-push-4",
-        excluded_selector= "#date_posted, #source, .no-print, .fullstory",
+        css_selector= "#headline, #subtitle, .dl-horizontal.dl-custom, .col-md-8.col-md-push-4", #cerca solo in questi tag/id/classi
+        excluded_selector= "#date_posted, #source, .no-print, .fullstory", #tag/classi/id esclusi
         markdown_generator = md_generator
     )
 
-    target_url = f"raw:{html_text}" if html_text else url
+    target_url = f"raw:{html_text}" if html_text else url #gestione URL bloccato
 
     async with AsyncWebCrawler(config=browser_cfg) as crawl:
         res = await crawl.arun(
             url = target_url,
             config = crawler_cfg)
+
+    #Gestione errori
 
     if not res.success:
         raise ConnectionError(f"Impossibile scaricare la pagina: {res.error_message}")
@@ -46,8 +53,10 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
     if not res_crawl:
         res_crawl = ""
 
+    
+    #Parsing testo
+    
     parsed_text = res_crawl
-
     parsed_text = re.sub('(?i)credit.*', '', parsed_text)
 
     extracted_title = getattr(res, 'title', 'Titolo Non Trovato')

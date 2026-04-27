@@ -15,6 +15,10 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
         }
     )
 
+    """
+    Configurazione crawler e browser per ricerca più precisa. La ricerca avviene solo nelle sezioni
+    rilevanti 
+    """
     browser_cfg = BrowserConfig(headless= True, text_mode = True)
 
     crawler_cfg = CrawlerRunConfig(
@@ -23,17 +27,19 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
         exclude_external_links=True,
         word_count_threshold=15,
         delay_before_return_html=2.0,
-        css_selector= "main ",
-        excluded_selector="#wb-bc, .pagedetails, .gc-pg-hlpfl, .gc-toc, .panel.panel-default",
+        css_selector= "main ",  #cerca solo in questi tag/id/classi
+        excluded_selector="#wb-bc, .pagedetails, .gc-pg-hlpfl, .gc-toc, .panel.panel-default",  #tag/classi/id esclusi
         markdown_generator = md_generator
     )
 
-    target_url = f"raw:{html_text}" if html_text else url
+    target_url = f"raw:{html_text}" if html_text else url #gestione URL bloccato
     
     async with AsyncWebCrawler(config=browser_cfg) as crawl:
             res = await crawl.arun(
                 url = target_url,
                 config = crawler_cfg)
+
+    # Gestione errori
 
     if not res.success:
         raise ConnectionError(f"Impossibile scaricare la pagina: {res.error_message}")
@@ -42,6 +48,7 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
     if not res_crawl:
         res_crawl = ""
 
+     #Parsing testo
 
     frasi_spia = [
         r"Report a problem on this page",
