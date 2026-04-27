@@ -44,7 +44,7 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
     res_crawl= res.markdown
 
     parsed_text = re.sub('\*+', '', res_crawl)
-    parsed_text = re.sub('#+', '', parsed_text)
+    #parsed_text = re.sub('#+', '', parsed_text)
     parsed_text = re.sub('(?i)credit.*', '', parsed_text)
 
 
