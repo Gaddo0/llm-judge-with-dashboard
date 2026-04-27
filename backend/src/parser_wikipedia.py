@@ -4,7 +4,10 @@ from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 import re
 
 async def parser_wikipedia(url: str, html_text: str = None) -> dict:
-
+    """
+    Estrae l'HTML dalla pagina di Wikipedia, lo converte in Markdown e lo ripulisce dal rumore
+    (banner, link correlati).
+    """
     md_generator = DefaultMarkdownGenerator(
         options = {
             "ignore_links": True,
@@ -32,28 +35,25 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
             config = crawler_cfg)
 
     if not res.success:
-        # Lanciamo una ConnectionError per segnalare che è un problema di raggiungibilità
         raise ConnectionError(f"Impossibile scaricare la pagina: {res.error_message}")
     
     res_crawl = res.markdown
-    if not res_crawl: # Sicurezza extra se il markdown generato è vuoto
+    if not res_crawl:
         res_crawl = ""
 
     pattern_fine_pagina = r'\n##\s*(?:Note|Voci correlate|Altri progetti|Collegamenti esterni|Bibliografia|Fonti)'
 
     # Parsing del testo
     parsed_text = re.split(pattern_fine_pagina, res_crawl, flags=re.IGNORECASE)[0]
-    #parsed_text = re.sub(r'\*+', '', parsed_text)
     parsed_text = re.sub('_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
     parsed_text = re.sub(r'\|+', ' ', parsed_text)
     parsed_text = parsed_text.replace('|', ' ')
 
-    # Estrazione dinamica del titolo (se possibile) e fix del dizionario
     extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
 
     output = {
-        "url": url, # Manteniamo l'URL originale richiesto dal contratto
+        "url": url,
         "domain": "it.wikipedia.org",
         "title": extracted_title,
         "html_text": html_text if html_text else (res.html or ""),

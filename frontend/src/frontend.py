@@ -5,18 +5,23 @@ from typing import List, Optional
 import requests
 import os
 
-#modelli pydantic
+# Importa i modelli Pydantic
 from modelli_pydantic import ParsedDocument, GoldStandard, TokenLevelEval, EvaluationResponse
 
+# Inizializza app e jinja2
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
+# Mount per il CSS
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 API_BASE_URL = os.getenv("BACKEND_URL", "http://backend:8003")
 
 def get_gs_urls() -> List[str]:
-    """Funzione che permette di recuperare gli urls dal gold standard restituendo la lista degli stessi"""
+    """
+    Interroga il backend per recuperare tutti gli URL presenti nei file del Gold Standard
+    e restituisce una lista.
+    """
 
     urls: List[str] = []
     try:
@@ -37,14 +42,21 @@ def get_gs_urls() -> List[str]:
 
 @app.get("/")
 def index(request: Request):
+    """
+    Gestisce la richiesta GET alla rotta principale e renderizza la pagina iniziale della dashboard.
+    """
     return templates.TemplateResponse(
         request = request,
-        name = "index.html", 
+        name = "index.html",
         context = {"request":request, "gs_urls": get_gs_urls()}
     )
 
 @app.post("/")
 def process_url(request: Request, url: str = Form(...)):
+    """
+    Gestisce la richiesta POST ricevendo un URL, interroga il backend per il parsing e la valutazione,
+    e renderizza i risultati a schermo.
+    """
     parsed_data: Optional[ParsedDocument] = None
     gold_data: Optional[GoldStandard] = None
     metrics: Optional[TokenLevelEval] = None

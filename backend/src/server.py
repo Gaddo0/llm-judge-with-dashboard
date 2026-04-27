@@ -18,11 +18,11 @@ from parser_sciencedaily import parser_sciencedaily
 from parser_ecb import parser_ecb
 from parser_travel import parser_travel
 
-# 1. INIZIALIZZAZIONE APP E DISPATCHER
+# Inizializzazione app
 app = FastAPI(title="Minerva API")
 
 # Pattern Dispatcher: Mappa ogni dominio al rispettivo parser
-#La chiave è il dominio, il valore è la funzione di parsing corrispondente.
+# La chiave è il dominio, il valore è la funzione di parsing corrispondente.
 PARSER_DISPATCHER = {
     "it.wikipedia.org": parser_wikipedia,
     "www.sciencedaily.com": parser_sciencedaily,
@@ -30,10 +30,12 @@ PARSER_DISPATCHER = {
     "travel.gc.ca": parser_travel
 }
 
-# 2. ENDPOINT RELATIVI AI DOMINI E AL PARSING
+# Endpoint relativi ai domini e al parsing
 @app.get("/domains", response_model=DomainsResponse)
 def get_domains():
-    """Restituisce la lista dei domini supportati caricati dal file JSON."""
+    """
+    Restituisce la lista dei domini supportati caricati dal file JSON.
+    """
     lista_domini = load_domains()
     return DomainsResponse(domains=lista_domini)
 
@@ -46,7 +48,7 @@ async def parse_url(url: str = Query(...)):
     """
     domains = load_domains()
     domain = next((d for d in domains if d in url), None)
-    print(f"Dominio trovato dal JSON: '{domain}'") # <-- AGGIUNGI QUESTA
+    print(f"Dominio trovato dal JSON: '{domain}'")
     
     if not domain:
         raise HTTPException(status_code=400, detail="Dominio non supportato")
@@ -83,7 +85,7 @@ async def parse_post_endpoint(payload: ParseRequest):
         parser_result = await parser_function(url=payload.url, html_text=payload.html_text)
     except Exception as e:
         raise HTTPException(
-            status_code=500, 
+            status_code=500,
             detail=f"Errore interno del server durante il parsing: {str(e)}"
         )
         
@@ -91,7 +93,7 @@ async def parse_post_endpoint(payload: ParseRequest):
 
 
 
-# 3. ENDPOINT RELATIVI AL GOLD STANDARD
+# Endpoint relativi al gold standard
 
 @app.get("/gold_standard", response_model=GoldStandardResponse)
 def get_gold_standard(url: str = Query(...)):
@@ -118,7 +120,7 @@ def get_gold_standard(url: str = Query(...)):
 @app.get("/full_gold_standard", response_model=FullGoldStandardResponse)
 def get_full_gs(domain: str = Query(...)):
     """
-    Restituisce l'intero Gold Standard per un determinato dominio.
+    Restituisce l'intero contenuto del Gold Standard per un determinato dominio.
     """
     domains = load_domains()
     if domain not in domains:
@@ -132,12 +134,13 @@ def get_full_gs(domain: str = Query(...)):
     return FullGoldStandardResponse(gold_standard=gs_list)
 
 
-# 4. ENDPOINT RELATIVI ALLA VALUTAZIONE
+# Endpoint relativi alla valutazione
 
 @app.post("/evaluate", response_model=EvaluateResponse)
 def evaluate_texts(payload: EvaluateRequest):
     """
-    Calcola le metriche (Precision, Recall, F1) confrontando un testo parsato con uno di riferimento (gold text).
+    Calcola le metriche (Precision, Recall, F1) confrontando un testo parsato con uno di riferimento
+    (gold text).
     """
     try:
         res = calculate_token_level_eval(payload.parsed_text, payload.gold_text)
@@ -167,16 +170,10 @@ async def full_gs_eval(domain: str = Query(...)):
         url = entry.get("url", "")
         html_text = entry.get("html_text", "")
 
-        #DEBUGGING OUTPUT
-        print(f"Valutazione in corso per URL: {url}")
-        print(f"Gold Text: {gold_text[:100]}...")
-        print(f"HTML Text: {html_text[:100]}...")
     
         try:
             parser_result = await parser_function(url=url, html_text=html_text)
             parsed_text = parser_result.get("parsed_text", "")
-            #DEBUGGING OUTPUT
-            print(f"Parsed Text: {parsed_text[:100]}...")
         except Exception:
             parsed_text = ""
         
