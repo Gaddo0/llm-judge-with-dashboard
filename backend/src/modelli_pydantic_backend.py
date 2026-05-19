@@ -22,12 +22,40 @@ class GoldStandardResponse(BaseModel):
     html_text: str
     gold_text: str
 
+class GoldStandardUrlsResponse(BaseModel):
+    gold_standard_urls: List[str]
+
 class FullGoldStandardResponse(BaseModel):
     gold_standard: List[GoldStandardResponse]
 
 class EvaluateRequest(BaseModel):
     parsed_text: str
     gold_text: str
+
+class EvaluateJudgeRequest(BaseModel):
+    parsed_text: str
+    gold_text: str
+
+class EvaluateJudgeResponse(BaseModel):
+    model_name: str
+    judge_score: int
+    judge_feedback: str
+    # Eventuali informazioni aggiuntive opzionali
+    details: Optional[Dict[str, Any]] = None
+
+class AddWebResourceRequest(BaseModel):
+    url: str
+    html_text: str
+
+class AddGoldStandardRequest(BaseModel):
+    url: str
+    gold_text: str
+
+class DeleteRequest(BaseModel):
+    url: str
+
+class StatusResponse(BaseModel):
+    status: str
 
 class TokenLevelEval(BaseModel):
     precision: float
