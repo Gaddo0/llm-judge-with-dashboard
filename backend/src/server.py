@@ -1,3 +1,8 @@
+from urllib.parse import urlparse
+import mariadb
+import requests
+from database import get_db_connection
+from llm_judge import evaluate_with_llm
 
 from fastapi import FastAPI, HTTPException, Query
 
@@ -158,60 +163,132 @@ def get_full_gs(domain: str = Query(...)):
 async def evaluate_judge_endpoint(payload: EvaluateJudgeRequest):
     """
     Dato risultato parsing e gold_text, restituisce la valutazione dell'LLM-as-Judge.
-    Nota: Prima della valutazione bisognerebbe rimuovere il markdown dal parsed_text.
     """
-    # TODO: Integrare la chiamata al container Ollama tramite le librerie appropriate (es. HTTP o client Ollama)
-    # per ora restituiamo un mock conforme alle specifiche
-    
     try:
-        # ESEMPIO MOCK LLM
-        mock_score = 4
-        mock_feedback = "Il testo contiene le informazioni principali ma preserva qualche residuo di boilerplate."
+        llm_response = evaluate_with_llm(payload.parsed_text, payload.gold_text)
         
         return EvaluateJudgeResponse(
-            model_name="llama3.2:3b", # Oppure il modello che deciderete di usare
-            judge_score=mock_score,
-            judge_feedback=mock_feedback
+            model_name="gemma3:1b",
+            judge_score=llm_response.get("score", 1),
+            judge_feedback=llm_response.get("feedback", "Nessun feedback")
         )
     except Exception as e:
-         raise HTTPException(status_code=500, detail=f"Errore nella valutazione LLM: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Errore LLM: {str(e)}")
 
 
 # --- Endpoint Gestione DB (Obiettivi 5 e 6) ---
 
 @app.post("/add_web_resource")
 def add_web_resource(payload: AddWebResourceRequest):
-    """
-    Aggiunge una risorsa web nella tabella web_resources.
-    """
-    # TODO: Implementare query INSERT in MariaDB sulla tabella `web_resources` (url, html_text, domain, ecc.)
-    # try:
-    #     db.execute("INSERT INTO web_resources (url, html_text) VALUES (?, ?)", (payload.url, payload.html_text))
-    # except sqlite3.IntegrityError: return {"status": "error"}
+    conn = get_db_connection()
+    if not conn: raise HTTPException(status_code=500, detail="Database offline")
     
+    domain = urlparse(payload.url).netloc.replace("www.", "")
+    
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO web_resources (url, domain, title, html_text) VALUES (?, ?, ?, ?)",
+            (payload.url, domain, "Titolo Estratto", payload.html_text)
+        )
+        conn.commit()
+    except mariadb.IntegrityError:
+        conn.close()
+        raise HTTPException(status_code=400, detail="URL già presente nel DB")
+    finally:
+        conn.close()
     return {"status": "ok"}
-
 
 @app.post("/add_gold_standard")
 def add_gold_standard(payload: AddGoldStandardRequest):
-    """
-    Aggiunge un'entry nella tabella gold_standard.
-    La web_resource corrispondente deve già esistere nel DB (Foreign Key).
-    """
-    # TODO: Implementare query INSERT in MariaDB sulla tabella `gold_standard`
-    # Assicurarsi di gestire l'errore se l'URL non esiste in `web_resources`
+    conn = get_db_connection()
+    if not conn: raise HTTPException(status_code=500, detail="Database offline")
     
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM web_resources WHERE url = ?", (payload.url,))
+        row = cursor.fetchone()
+        
+        if not row:
+            raise HTTPException(status_code=404, detail="Risorsa Web non trovata per questo URL. Aggiungila prima!")
+            
+        resource_id = row[0]
+        
+        try:
+            cursor.execute(
+                "INSERT INTO gold_standard (resource_id, gold_text) VALUES (?, ?)",
+                (resource_id, payload.gold_text)
+            )
+        except mariadb.IntegrityError:
+            cursor.execute(
+                "UPDATE gold_standard SET gold_text = ? WHERE resource_id = ?",
+                (payload.gold_text, resource_id)
+            )
+        conn.commit()
+    finally:
+        conn.close()
     return {"status": "ok"}
 
+@app.get("/db_stats")
+def get_db_stats():
+    conn = get_db_connection()
+    if not conn: raise HTTPException(status_code=500, detail="Database offline")
+    
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT COUNT(*) FROM web_resources")
+        tot_web = cursor.fetchone()[0]
+        
+        cursor.execute("SELECT COUNT(*) FROM gold_standard")
+        tot_gs = cursor.fetchone()[0]
+        
+        cursor.execute("SELECT AVG(f1_val) FROM evaluations")
+        avg_f1 = cursor.fetchone()[0] or 0.0
+        
+        return {
+            "total_web_resources": tot_web,
+            "total_gold_standard_entries": tot_gs,
+            "average_eval_f1": round(avg_f1, 4)
+        }
+    finally:
+        conn.close()
+
+@app.get("/status", response_model=StatusResponse)
+def get_status():
+    db_status = "Online"
+    conn = get_db_connection()
+    if not conn: db_status = "Offline"
+    else: conn.close()
+        
+    llm_status = "Offline"
+    try:
+        r = requests.get("http://ollama:11434/", timeout=2)
+        if r.status_code == 200: llm_status = "Online"
+    except: pass
+        
+    return StatusResponse(status=f"API: Online | DB: {db_status} | LLM: {llm_status}")
 
 @app.delete("/web_resource")
 def delete_web_resource(payload: DeleteRequest):
     """
     Rimuove una risorsa web dalla tabella web_resources e a cascata il gold_standard associato.
     """
-    # TODO: Eseguire DELETE FROM web_resources WHERE url = ? 
-    # (Il DB dovrebbe gestire l'eliminazione a cascata se configurata la FK, altrimenti rimuovere prima da gold_standard)
+    conn = get_db_connection()
+    if not conn:
+        raise HTTPException(status_code=500, detail="Database offline")
     
+    try:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM web_resources WHERE url = ?", (payload.url,))
+        
+        conn.commit()
+        
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=404, detail="URL della risorsa web non trovato")
+    finally:
+        cursor.close()
+        conn.close()
+        
     return {"status": "ok"}
 
 
@@ -220,44 +297,54 @@ def delete_gold_standard(payload: DeleteRequest):
     """
     Rimuove una risorsa specifica dalla tabella gold_standard.
     """
-    # TODO: Eseguire DELETE FROM gold_standard WHERE url = ?
+    conn = get_db_connection()
+    if not conn:
+        raise HTTPException(status_code=500, detail="Database offline")
     
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM gold_standard WHERE resource_id = (SELECT id FROM web_resources WHERE url = ?)",
+            (payload.url,)
+        )
+        
+        conn.commit()
+        
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Gold Standard non trovato per l'URL specificato")
+    finally:
+        cursor.close()
+        conn.close()
+        
     return {"status": "ok"}
-
-
-@app.get("/db_stats")
-def get_db_stats():
-    """
-    Restituisce statistiche generali calcolate dai dati nel DB.
-    """
-    # TODO: Eseguire COUNT(*) sulle varie tabelle (es. quante web resources, quanti domini, ecc.)
-    return {
-        "total_web_resources": 0,
-        "total_gold_standard_entries": 0,
-        "average_eval_f1": 0.0
-    }
 
 
 @app.get("/db_schema")
 def get_db_schema():
     """
-    Restituisce lo schema del DB.
+    Restituisce lo schema del DB interrogando dinamicamente la struttura delle tabelle esistenti.
     """
-    # TODO: Fare una query DESCRIBE sulle tabelle del DB o restituire una mappa fissa della configurazione
-    return {
-        "web_resources": ["url (PK)", "domain", "title", "html_text", "created_at"],
-        "gold_standard": ["url (PK/FK)", "gold_text", "created_at"]
-    }
-
-
-@app.get("/status", response_model=StatusResponse)
-def get_status():
-    """
-    Restituisce lo stato dei componenti del sistema (API, Database, LLM).
-    """
-    # TODO: Implementare ping/check per MariaDB e container Ollama
-    return StatusResponse(status="Tutti i sistemi sono operativi (API in ascolto).")
-
+    conn = get_db_connection()
+    if not conn:
+        raise HTTPException(status_code=500, detail="Database offline")
+    
+    schema_struttura = {}
+    tabelle_da_ispezionare = ["web_resources", "gold_standard", "evaluations"]
+    
+    try:
+        cursor = conn.cursor()
+        for tabella in tabelle_da_ispezionare:
+            cursor.execute(f"DESCRIBE {tabella};")
+            colonne = cursor.fetchall()
+            
+            schema_struttura[tabella] = [colonna[0] for colonna in colonne]
+    except mariadb.Error as e:
+        raise HTTPException(status_code=500, detail=f"Errore durante l'ispezione dello schema: {str(e)}")
+    finally:
+        cursor.close()
+        conn.close()
+        
+    return schema_struttura
 
 # Endpoint relativi alla valutazione
 

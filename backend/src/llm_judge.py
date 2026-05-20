@@ -1,13 +1,22 @@
 import requests
 import json
 
-def test_judge():
+def evaluate_with_llm(parsed_text: str, gold_text: str) -> dict:
+    """
+    Invia il testo estratto e il gold standard al modello Ollama locale.
+    Restituisce un dizionario con 'score' (1-5) e 'feedback'.
+    """
     url = "http://ollama:11434/api/generate"
-    prompt = """
-    Sei un giudice imparziale. Valuta questo testo estratto rispetto all'originale.
-    Testo estratto: "Roma è la capitale."
-    Testo originale: "Roma è la capitale d'Italia."
-    Restituisci SOLO un JSON valido con le chiavi "score" (da 1 a 5) e "feedback".
+    
+    prompt = f"""
+    Sei un giudice imparziale. Valuta la qualità del testo estratto rispetto al testo originale di riferimento.
+    Assegna uno score da 1 a 5 (dove 5 è perfetto e 1 è pessimo).
+    Fornisci un breve feedback motivando il voto.
+    
+    Testo estratto: "{parsed_text[:2000]}"
+    Testo originale: "{gold_text[:2000]}"
+    
+    Restituisci SOLO un JSON valido e pulito con le chiavi "score" (numero) e "feedback" (stringa).
     """
     
     payload = {
@@ -18,11 +27,16 @@ def test_judge():
     }
     
     try:
-        response = requests.post(url, json=payload)
+        response = requests.post(url, json=payload, timeout=60)
         response.raise_for_status()
-        print("Risposta cruda:", response.json()['response'])
+        
+        testo_risposta = response.json().get('response', '{}').strip()
+        
+        if testo_risposta.startswith("```json"):
+            testo_risposta = testo_risposta.strip("```json").strip("```").strip()
+            
+        return json.loads(testo_risposta)
+        
     except Exception as e:
-        print(f"Errore di connessione a Ollama: {e}")
-
-if __name__ == "__main__":
-    test_judge()
+        print(f"Errore LLM: {e}")
+        return {"score": 1, "feedback": f"Errore di connessione a Ollama: {str(e)}"}

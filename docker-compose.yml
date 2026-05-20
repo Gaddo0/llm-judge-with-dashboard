@@ -21,11 +21,8 @@ services:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
-    command: >
-      bash -c "ollama serve &
-      sleep 5 &&
-      ollama pull gemma3:1b &&
-      wait"
+    entrypoint: /bin/sh
+    command: -c "ollama serve & sleep 5 && ollama pull gemma3:1b && wait"
 
   mariadb:
     image: mariadb:latest
@@ -39,6 +36,7 @@ services:
       - "3307:3306"
     volumes:
       - mariadb_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
 volumes:
   ollama_data:
   mariadb_data:

@@ -2,4 +2,5 @@ fastapi
 uvicorn
 pydantic
 crawl4ai
+mariadb
 python-multipart
