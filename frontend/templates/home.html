@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Minerva{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Stato del Sistema</h2>
+    <p>Connessione al Server di Logica (Backend): 
+        {% if status == "Online" %}
+            <span style="color: green; font-weight: bold;">🟢 {{ status }}</span>
+        {% else %}
+            <span style="color: red; font-weight: bold;">🔴 Offline / Sconosciuto</span>
+        {% endif %}
+    </p>
+</div>
+
+<div class="card">
+    <h2>Panoramica Database</h2>
+    {% if stats %}
+    <table>
+        <tr>
+            <th>Risorse Web (HTML grezzo)</th>
+            <td>{{ stats.total_web_resources }}</td>
+        </tr>
+        <tr>
+            <th>Documenti nel Gold Standard</th>
+            <td>{{ stats.total_gold_standard_entries }}</td>
+        </tr>
+        <tr>
+            <th>Accuratezza (F1-Score Medio Storico)</th>
+            <td>
+                {% if stats.average_eval_f1 %}
+                    {{ stats.average_eval_f1 | round(3) }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+    {% else %}
+    <p>Impossibile recuperare le statistiche in questo momento.</p>
+    {% endif %}
+</div>
+{% endblock %}
