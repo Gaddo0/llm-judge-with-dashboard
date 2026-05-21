@@ -76,5 +76,5 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
 
 
 if __name__ == "__main__":
-    url = "https://it.wikipedia.org/wiki/Shin_Megami_Tensei:_Persona_4"
+    url = "https://it.wikipedia.org/wiki/AK-47"
     result = asyncio.run(parser_wikipedia(url))
