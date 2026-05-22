@@ -57,7 +57,7 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
     parsed_text = re.sub(r'\*', '', parsed_text) #eliminare
     parsed_text = re.sub(r'\|+', ' ', parsed_text)
 
-    with open("medioevo.txt", "w", encoding="UTF-8") as f:
+    with open("goldentext_grezzo.txt", "w", encoding="UTF-8") as f:
         f.write(parsed_text)
     
 

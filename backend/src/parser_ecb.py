@@ -2,6 +2,7 @@
 from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 import re
+import asyncio
 
 async def parser_ecb(url: str, html_text: str = None)-> dict:
     """
@@ -63,6 +64,13 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
     parsed_text = re.split(pattern_pubblicita, res_crawl, flags=re.IGNORECASE)[0]
     parsed_text = re.sub('_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
+    parsed_text = re.sub(r'\#', '', parsed_text) #eliminare
+    parsed_text = re.sub(r'\*', '', parsed_text) #eliminare
+
+
+    with open("goldentext_grezzo.txt", "w", encoding="UTF-8") as f:
+        f.write(parsed_text)
+
 
     extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
 
@@ -75,3 +83,8 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
     }
 
     return output
+
+
+if __name__ == "__main__":
+    url = ""
+    result = asyncio.run(parser_ecb(url)) 
