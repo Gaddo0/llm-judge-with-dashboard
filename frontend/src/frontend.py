@@ -21,7 +21,7 @@ app = FastAPI(title="Minerva Web UI")
 templates = Jinja2Templates(directory="templates")
 
 # URL del server di logica (backend)
-BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
+BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8003")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -51,8 +51,10 @@ async def home(request: Request):
     except Exception as e:
         error_msg = f"Errore di validazione dati: {str(e)}"
 
-    return templates.TemplateResponse("home.html", {
-        "request": request,
+    return templates.TemplateResponse(
+        request=request,
+        name="home.html", 
+        context={
         "status": system_status,
         "stats": stats_obj,  # Passiamo l'oggetto Pydantic completo a Jinja2
         "error": error_msg
@@ -73,11 +75,14 @@ async def parser_tester_get(request: Request):
     except requests.exceptions.RequestException:
         error_msg = "Errore di connessione: impossibile recuperare i domini supportati."
 
-    return templates.TemplateResponse("parser_tester.html", {
-        "request": request,
-        "domains": domains,
-        "error": error_msg
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="parser.html",
+        context={
+            "domains": domains,
+            "error": error_msg
+        }
+    )
 
 
 @app.post("/parser_tester", response_class=HTMLResponse)
@@ -97,9 +102,15 @@ async def parser_tester_post(request: Request, url: str = Form(...), run_judge: 
         
         if res_parse.status_code != 200:
             error_detail = res_parse.json().get("detail", "Errore durante il parsing.")
-            return templates.TemplateResponse("parser_tester.html", {
-                "request": request, "domains": domains, "error": error_detail, "url": url
-            })
+            return templates.TemplateResponse(
+                request=request,
+                name="parser.html",
+                context={
+                    "domains": domains,
+                    "error": error_detail,
+                    "url": url
+                }
+            )
 
         # Validazione del documento estratto
         parsed_doc = ParsedDocument(**res_parse.json())
@@ -132,24 +143,39 @@ async def parser_tester_post(request: Request, url: str = Form(...), run_judge: 
                 if res_judge.status_code == 200:
                     judge_res = JudgeEvaluation(**res_judge.json())
 
-        return templates.TemplateResponse("parser_tester.html", {
-            "request": request,
-            "domains": domains,
-            "url": url,
-            "result": parsed_doc,  # Passiamo l'oggetto ParsedDocument (accedi in HTML con result.title)
-            "gold_text": gold_text,
-            "eval": eval_metrics,   # Passiamo l'oggetto TokenLevelEval (eval.precision)
-            "judge": judge_res     # Passiamo l'oggetto JudgeEvaluation (judge.judge_score)
-        })
+        return templates.TemplateResponse(
+            request=request,
+            name="parser.html",
+            context={
+                "domains": domains,
+                "url": url,
+                "result": parsed_doc,  # Passiamo l'oggetto ParsedDocument (accedi in HTML con result.title)
+                "gold_text": gold_text,
+                "eval": eval_metrics,   # Passiamo l'oggetto TokenLevelEval (eval.precision)
+                "judge": judge_res     # Passiamo l'oggetto JudgeEvaluation (judge.judge_score)
+            }
+        )
 
     except requests.exceptions.RequestException as e:
-        return templates.TemplateResponse("parser_tester.html", {
-            "request": request, "domains": domains, "error": f"Errore di rete: {str(e)}", "url": url
-        })
+        return templates.TemplateResponse(
+            request=request,
+            name="parser.html",
+            context={
+                "domains": domains,
+                "error": f"Errore di rete: {str(e)}",
+                "url": url
+            }
+        )
     except Exception as e:
-        return templates.TemplateResponse("parser_tester.html", {
-            "request": request, "domains": domains, "error": f"Errore validazione dati: {str(e)}", "url": url
-        })
+        return templates.TemplateResponse(
+            request=request,
+            name="parser.html",
+            context={
+                "domains": domains,
+                "error": f"Errore validazione dati: {str(e)}",
+                "url": url
+            }
+        )
 
 
 # --- SEZIONE 2: GOLD STANDARD BUILDER ---
@@ -170,9 +196,17 @@ async def render_gold_standard_page(request: Request, domain: str = None, error:
     except requests.exceptions.RequestException as e:
         error = error or f"Errore di comunicazione col backend: {str(e)}"
         
-    return templates.TemplateResponse("gold_standard.html", {
-        "request": request, "domains": domains, "selected_domain": domain, "urls": urls, "error": error, "success": success
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="gold_standard.html",
+        context={
+            "domains": domains,
+            "selected_domain": domain,
+            "urls": urls,
+            "error": error,
+            "success": success
+        }
+    )
 
 
 @app.get("/gold_standard", response_class=HTMLResponse)
@@ -269,11 +303,14 @@ async def stats_page(request: Request, eval_domain: str = Query(None)):
     except Exception as e:
         error_msg = f"Errore di validazione o parsing dei dati: {str(e)}"
 
-    return templates.TemplateResponse("stats.html", {
-        "request": request,
-        "domains": domains,
-        "stats": stats_obj,       # Oggetto DbStats
-        "eval_domain": eval_domain,
-        "eval_result": eval_metrics,  # Oggetto TokenLevelEval
-        "error": error_msg
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="stats.html",
+        context={
+            "domains": domains,
+            "stats": stats_obj,       # Oggetto DbStats
+            "eval_domain": eval_domain,
+            "eval_result": eval_metrics,  # Oggetto TokenLevelEval
+            "error": error_msg
+        }
+    )
