@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request, Form, Query
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import requests
 import os
@@ -16,6 +17,9 @@ from modelli_pydantic import (
 
 # Inizializziamo il server UI
 app = FastAPI(title="Minerva Web UI")
+
+#file static per CSS e JS
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Configurazione cartella template HTML
 templates = Jinja2Templates(directory="templates")
