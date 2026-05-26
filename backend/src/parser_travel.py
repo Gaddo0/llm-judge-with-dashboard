@@ -2,6 +2,7 @@
 from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 import re
+import asyncio
 
 async def parser_travel(url: str, html_text: str = None)-> dict:
     """
@@ -48,6 +49,12 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
     if not res_crawl:
         res_crawl = ""
 
+    testo_h= res.html
+
+    with open("goldentext_grezzo.txt", "w", encoding="UTF-8") as f:
+        f.write(testo_h)
+
+
      #Parsing testo
 
     frasi_spia = [
@@ -76,6 +83,11 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
     }
 
     return output
+
+
+if __name__ == "__main__":
+     url="https://travel.gc.ca/travelling/children/consent-letter"
+     asyncio.run(parser_travel(url))
 
 
 

@@ -49,12 +49,11 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
     if not res_crawl:
         res_crawl = ""
 
-    
-    res_crawl = res.markdown
-    if not res_crawl:
-        res_crawl = ""
+    testo_h= res.html
 
-    
+    with open("goldentext_grezzo.txt", "w", encoding="UTF-8") as f:
+        f.write(testo_h)
+
     #Parsing testo
     
     parsed_text = res_crawl
@@ -63,9 +62,7 @@ async def parser_sciencedaily(url: str, html_text: str = None) -> dict:
     parsed_text = re.sub(r'\*', '', parsed_text) #eliminare
 
 
-    with open("goldentext_grezzo.txt", "w", encoding="UTF-8") as f:
-        f.write(parsed_text)
-
+   
     extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
 
     output = {

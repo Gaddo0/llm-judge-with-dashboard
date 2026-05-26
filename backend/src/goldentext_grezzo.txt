@@ -1,33 +1,202 @@
- Who are the Japanese? Huge DNA discovery rewrites history
-  
-For decades, scientists believed the Japanese population largely descended from two ancient groups: the Jomon hunter-gatherers who lived in the archipelago for thousands of years, and later migrants from East Asia who brought rice farming and new technologies to Japan.
-But a major genetic analysis from researchers at RIKEN's Center for Integrative Medical Sciences suggests the picture is far more complicated.
-Using whole-genome sequencing on more than 3,200 people from across Japan, the team found evidence supporting a third ancestral group tied to northeastern Asia and possibly linked to the ancient Emishi people. The findings, published in Science Advances , add powerful support to the increasingly discussed "tripartite origins" theory of Japanese ancestry.
-The results also revealed something else surprising: Japan's population is genetically more diverse than many researchers once assumed.
-"The Japanese population isn't as genetically homogenous as everyone thinks," said Chikashi Terao, who led the study at RIKEN. "Our analysis revealed Japan's subpopulation structure on a fine scale, which is very beautifully classified according to geographical locations in the country."
-A Massive DNA Map of Japan
-To investigate Japan's deep genetic history, researchers analyzed DNA samples collected from seven regions stretching from Hokkaido in the north to Okinawa in the south. The project became one of the largest whole-genome studies ever conducted on a non-European population.
-Instead of relying on older DNA microarray methods, the team used whole-genome sequencing, which reads nearly all three billion DNA base pairs in a person's genome. According to the researchers, this provides roughly 3,000 times more information than traditional techniques.
-"Whole-genome sequencing gives us the chance to look at more data, which helps us find more interesting things," Terao explained.
-The scientists then combined the genetic information with medical histories, disease diagnoses, family histories, and clinical test results to build a large database known as the Japanese Encyclopedia of Whole-Genome/Exome Sequencing Library (JEWEL).
-One especially important focus involved rare genetic variants. These uncommon DNA changes can sometimes preserve clues about ancient migration patterns and long-lost ancestral populations.
-"We reasoned that rare variants can sometimes be traced back to specific ancestral populations, and could be informative in revealing fine-scale migration patterns within Japan," Terao said.
-The Hidden Third Ancestor
-The analysis uncovered striking regional differences across Japan.
-Jomon ancestry appeared strongest in Okinawa, where it was found in 28.5% of samples, while western Japan showed much lower levels at 13.4%. Researchers found that people in western Japan had stronger genetic connections to Han Chinese populations, likely reflecting major migration waves from continental East Asia between 250 and 794 CE. Those migrations also coincided with the spread of Chinese-style government systems, writing, and education throughout Japan.
-The newly identified Emishi-related ancestry was concentrated in northeastern Japan and became less common farther west.
-The findings build on earlier ancient DNA studies published in 2021 that first proposed the idea that modern Japanese people descend from three major ancestral sources instead of two. Those studies suggested that a third migration connected to the Kofun period played a major role in shaping modern Japan.
-Recent follow-up studies have continued strengthening that idea. Researchers analyzing ancient genomes and skeletal remains have found increasing evidence that multiple migration waves entered Japan over centuries, creating a much more layered population history than previously believed.
-Ancient Neanderthal and Denisovan DNA Still Affects People Today
-The study also explored genetic material inherited from Neanderthals and Denisovans, two ancient human groups that interbred with Homo sapiens tens of thousands of years ago.
-Scientists have become increasingly interested in why some of these ancient DNA fragments survived in modern humans while others disappeared. In many cases, the inherited genes appear linked to health, adaptation, or disease risk.
-For example, earlier studies showed that Tibetans inherited a Denisovan-related version of the EPAS1 gene that may have helped humans survive in high-altitude environments. Researchers also previously identified Neanderthal-derived DNA associated with severe Covid-19 complications in some populations.
-The Japanese genome study identified 44 archaic DNA regions still present in modern Japanese populations, many of them unique to East Asians. One Denisovan-derived region inside the NKX6-1 gene was associated with type 2 diabetes and may influence how some patients respond to semaglutide treatments.
-Researchers also found 11 Neanderthal-derived genetic segments connected to conditions including coronary artery disease, prostate cancer, and rheumatoid arthritis.
-Toward Personalized Medicine
-Beyond tracing ancestry, the researchers believe the work could eventually improve healthcare.
-The team identified potentially harmful variants in the PTPRD gene that may be linked to hypertension, kidney failure, and myocardial infarction. They also found common loss-of-function variants in the GJB2 and ABCC2 genes, which are associated with hearing loss and chronic liver disease.
-"What we've tried to do is to find and catalog loss-of-function gene variants that are very specific to Japanese people, and to understand why they are more likely to have some specific traits and diseases," Terao said. "We'd like to connect population differences with differences in genetics."
-The study reflects a broader shift happening in genetics research. For years, most large genomic databases heavily focused on people of European ancestry, limiting scientists' understanding of disease risk in other populations.
-Terao hopes expanding JEWEL with more Asian genomic data will help change that.
-"It's quite important to expand this to the Asian population so that in the long run, the results can benefit us too," he said.
+<div class='crawl4ai-result'>
+<main role="main" property="mainContentOfPage" class="container">
+        <h1 id="wb-cont">Consent letter for children travelling outside Canada</h1>
+
+<p>A consent letter is a written statement showing that a child has permission to travel abroad from any parent or person with decision-making responsibility for the child (for example, a legal guardian or tutor) who is not travelling with them, regardless of the child’s status in Canada.</p>
+
+<p>We recommend that children travelling outside Canada without one or both parents or legal guardians carry a signed consent letter.</p>
+
+<p>A consent letter is not legally required in Canada, but it may be requested by:</p>
+
+<ul>
+	<li>immigration authorities when entering or leaving a foreign country</li>
+	<li>airline agents</li>
+	<li>Canadian officials when entering Canada</li>
+</ul>
+
+<p>Failure to produce a letter upon request may result in delays or a refusal to enter or exit a country.</p>
+
+<p><strong>This general guidance can help you prepare a consent letter. Because every family situation is different, you may want to get legal advice specific to your circumstances.</strong></p>
+
+<p><a href="http://canada.justice.gc.ca/eng/contact/link-lien.html#lr">If you need help finding legal services in your province or territory, contact a lawyer referral service (Department of Justice Canada).</a></p>
+
+<h2>On this page</h2>
+
+<ul>
+	<li><a href="#consent">What a consent letter is and when to use it</a></li>
+	<li><a href="#who">Who should sign a consent letter</a></li>
+	<li><a href="#include">What to include in a consent letter</a></li>
+	<li><a href="#limitations">Limitations of consent letters</a></li>
+	<li><a href="#sample">Sample consent letter</a></li>
+	<li><a href="#help">If you need help</a></li>
+</ul>
+
+<h2 id="consent">What a consent letter is and when to use it</h2>
+
+<p>A consent letter gives permission for a child to travel across any international border, including the land border with the United States even for a day trip.</p>
+
+<p>Border officials have the right to ask for proof that all parents or persons with decision-making responsibility are giving permission for a child’s travel. A signed consent letter is the recommended way to show this agreement. In the absence of such a letter, border officials could ask you additional questions and may ask to contact the absent parent with your permission.</p>
+
+<p>Some countries have their own entry and exit requirements for children. The consent letter may not always be considered sufficient by a country’s immigration authorities and there is no guarantee that they will recognize it.</p>
+
+<p>For more information, check the entry and exit requirements in the <a href="/travelling/advisories">Travel Advice and Advisories</a> for your destination country and contact the nearest <a href="https://www.international.gc.ca/protocol-protocole/reps.aspx?lang=eng">embassy, high commission or consulate of the destination country</a> before travelling.</p>
+
+<p><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/minor-children-travelling-canada.html">Learn more about minor children travelling to Canada</a>.</p>
+
+<h3>When to use a consent letter</h3>
+
+<p>Use a consent letter when a child is travelling:</p>
+
+<ul>
+	<li>alone</li>
+	<li>with only one parent or person with decision-making responsibility (for example a guardian or tutor), even if they are travelling with both parents for part of the trip</li>
+	<li>in the care of friends or other family members</li>
+	<li>with a group, such as a sports, school, musical or religious group</li>
+</ul>
+
+<h3>Age of the child</h3>
+
+<p>To avoid complications, any child under the age of 19 should carry a consent letter when travelling abroad without both parents or persons with decision-making responsibility for that child. Even if a child is 16 or older and can apply for an adult passport, foreign authorities may still request a consent letter.</p>
+
+<h3>Children with dual or “deemed” citizenship</h3>
+
+<p>In some countries, your child may be deemed a citizen if you or the other parent is a citizen of that country. As a deemed citizen, your child may be subject to the same entry and exit requirements as other citizens of that country.</p>
+
+<p>Consult the entry and exit requirements in the <a href="https://travel.gc.ca/travelling/advisories">Travel Advice and Advisories</a> for your destination country or contact the nearest <a href="https://www.international.gc.ca/protocol-protocole/reps.aspx?lang=eng">embassy, high commission or consulate of the destination country</a> before travelling to find out the requirements.</p>
+
+<p><a href="https://travel.gc.ca/travelling/documents/dual-citizenship">Learn more about travelling as a dual citizen.</a></p>
+
+<h2 id="who">Who should sign a consent letter</h2>
+
+<p>A consent letter should be signed by any parent or other person who has decision-making responsibility for the child and who is <em>not</em> travelling with them.</p>
+
+<p>This includes parents who are married, in a common law relationship, separated or divorced.</p>
+
+<p>If getting the other parent’s consent is <strong>not possible or could be unsafe</strong>, you may wish to seek <strong>legal advice</strong>.</p>
+
+<h3>Using a consent letter with different parenting arrangements</h3>
+
+<p>A consent letter is <strong>recommended </strong>even if a parenting order or agreement allows one parent to make travel decisions alone. Border officials or airline staff may still ask to see proof that all parents or persons with decision-making responsibility agree to the child travelling, and a consent letter helps avoid delays.</p>
+
+<p>Whether a parent has sole or shared decision-making responsibility, it is recommended that the child travel with:</p>
+
+<ul>
+	<li>a consent letter from the other parent whenever possible or safe</li>
+	<li>a copy of any relevant court order(s) or parenting arrangement</li>
+</ul>
+
+<p>If you have questions about consent letters, how your parenting order or agreement applies, or if getting a consent letter isn't possible or safe, you may wish to get legal advice.</p>
+
+<p>Other situations to consider:</p>
+
+<h3>Unavailable parent or person with decision-making responsibility</h3>
+
+<p>Consent may be needed if a parent is out of the country, in prison or detention, or otherwise hard to reach. Carry any relevant court order that addresses the situation. If no order exists or the other parent cannot be reached, you may wish to seek legal advice.</p>
+
+<h3>Parent living outside Canada</h3>
+
+<p>The consent letter should ideally be signed by the parent living abroad. The signature can be witnessed by any adult, including a consular officer at any <a href="/assistance/embassies-consulates">Canadian government office</a> abroad (<a href="https://travel.gc.ca/assistance/emergency-info/consular/fees">fees apply</a>). Digital signatures may be accepted, but carrying the original signed letter is the recommended option to reduce the likelihood of border officials questioning the authenticity of the letter.</p>
+
+<h3>If a parent has died</h3>
+
+<p>If the other parent is deceased and you have sole decision-making responsibility for your child, you should bring a copy of the death certificate of the deceased parent when accompanying the child on a trip. If your child is travelling alone, they should carry a consent letter signed by the surviving parent, along with a copy of the death certificate.</p>
+
+<h3>If the child is in temporary care</h3>
+
+<p>The consent letter should be signed by the appropriate child welfare agency representative granting permission for the child to travel alone or with the accompanying person.</p>
+
+<p>In addition to a consent letter and parenting arrangement order or agreement, if applicable, find out what other travel documents a child may need while travelling at <a href="https://travel.gc.ca/travelling/children/children-travel">Travel documents for children</a>.</p>
+
+<h2 id="include">What to include in a consent letter</h2>
+
+<p>There are no official guidelines for the content and format of a consent letter, but it usually includes:</p>
+
+<ul>
+	<li>the name of the child</li>
+	<li>the names and contact information of parents or persons with decision-making responsibility for the child, for example, legal guardians or tutors</li>
+	<li>the full name, address, and contact information of the accompanying adult and their relationship to the child</li>
+	<li>information on where the child is travelling and the duration of the trip, including specific travel dates</li>
+</ul>
+
+<h3>Formatting the consent letter</h3>
+
+<p>You may use one or multiple letters, depending on the situation:</p>
+
+<ul>
+	<li>If neither parent is accompanying the child, they can both sign one letter or each can sign a separate letter.</li>
+	<li>Children from the same family travelling together may be listed on one letter.</li>
+	<li>Separate letters are recommended for children who will be travelling separately for part of the trip.</li>
+</ul>
+
+<h3>Witnessing and signing the consent letter</h3>
+
+<p>Any adult may witness the signing of a consent letter; however, it is strongly recommended that a notary public witness sign it.</p>
+
+<p>Original signed letters are best. Border officials may not accept photocopies or digital versions and are more likely to question their authenticity.</p>
+
+<p><a href="https://travel.gc.ca/travelling/documents/notarial-services">Learn more about notarial services abroad.</a></p>
+
+<h2 id="limitations">Limitations of consent letters</h2>
+
+<p>A consent letter helps show permission for travel but <strong>does not guarantee</strong> that a child will not be taken abroad without permission or that the child will be returned to Canada. It is an important precaution, but not a complete safeguard, and it may not prevent abduction.</p>
+
+<p>When leaving Canada, travellers are not systematically required to confirm their departure or show their documents to a Canada Border Services Agency (CBSA) officer in the same way that they must when entering the country.</p>
+
+<p>The CBSA collects biographical information on travellers who enter and leave the country.</p>
+
+<p>When leaving Canada, airlines may also ask to see a consent letter when a child is travelling without one or both parents or legal guardians.</p>
+
+<p><a href="https://travel.gc.ca/assistance/emergency-info/child-abduction-welfare">Learn more about preventing international child abduction.</a></p>
+
+<h2 id="sample">Sample consent letter</h2>
+
+<p>There are no official guidelines for the content and format of a consent letter, but our template can guide you in writing one.</p>
+
+<p>There are two ways to complete the template:</p>
+
+<ul>
+	<li><a href="/docs/child/consent-letter-2123.pdf">Interactive consent letter for children travelling outside Canada.</a> (PDF, 217 KB - <a href="https://www.international.gc.ca/global-affairs-affaires-mondiales/help-aide.aspx?lang=eng">Unable to open the file? Get help with PDF forms</a>)
+
+	<ul>
+		<li>You can fill it out directly on your computer then print it out to sign it.</li>
+	</ul>
+	</li>
+	<li><a href="/docs/child/consent-letter-2026.doc">Printable consent letter for children travelling outside Canada.</a> (DOC, 55 KB)
+	<ul>
+		<li>You can print this version and complete it entirely by hand.</li>
+	</ul>
+	</li>
+</ul>
+
+<p>You can change the letter to fit your specific situation, but you should try to include as much detail as possible.</p>
+
+<h2 id="help">If you need help</h2>
+
+<ul>
+	<li>If a parent refuses to sign a consent letter, try to resolve the issue directly or consider family justice services, such as mediation, where appropriate.
+	<ul>
+		<li><a href="https://open.canada.ca/data/en/dataset/f739b262-64eb-4dcb-b84e-6e6323a8ba53">See a list of government-based family justice services available in each province and territory (Department of Justice Canada).</a></li>
+		<li>You may also wish to consult a family legal adviser.</li>
+	</ul>
+	</li>
+</ul>
+
+<ul>
+	<li>If you believe there is a risk that the accompanying parent will not bring your child back to Canada, consult a lawyer right away and proceed with caution before signing a consent letter.
+	<ul>
+		<li>You should also consult the section on prevention in our publication <a href="/travelling/publications/international-child-abductions#preventing">International child abductions: A guidebook for affected parents</a>.</li>
+	</ul>
+	</li>
+	<li><a href="/assistance/emergency-info/child-abduction-welfare">Learn more about child abduction and parenting or custody issues</a>.</li>
+</ul>
+
+
+        <div class="pagedetails">
+            <dl id="wb-dtmd">
+                <dt>Date modified: </dt>
+                <dd><time property="dateModified">
+                        2026-02-11</time></dd>
+            </dl>
+        </div>
+    </main>
+</div>
