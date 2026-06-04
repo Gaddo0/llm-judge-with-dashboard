@@ -1,14 +1,30 @@
-
+import asyncio
+import re
+import requests
 from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
-import re
-import asyncio
 
 async def parser_travel(url: str, html_text: str = None)-> dict:
     """
     Estrae l'HTML dalla pagina di Travel Canada, lo converte in Markdown e lo ripulisce dal rumore
     (banner, link correlati).
     """
+    extracted_title = "Titolo non trovato"
+
+    if not html_text:
+        try:
+            headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+            response = requests.get(url, headers=headers, timeout=15)
+            if response.status_code == 200:
+                html_text = response.text
+        except Exception as e:
+            print(f"Errore nel download preventivo: {e}")
+
+    if html_text:
+        match = re.search(r'<title[^>]*>(.*?)</title>', html_text, re.IGNORECASE | re.DOTALL)
+        if match:
+            extracted_title = match.group(1).strip()
+
     md_generator = DefaultMarkdownGenerator(
         options = {
             "ignore_links": True,
@@ -18,7 +34,7 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
 
     """
     Configurazione crawler e browser per ricerca più precisa. La ricerca avviene solo nelle sezioni
-    rilevanti 
+    rilevanti
     """
     browser_cfg = BrowserConfig(headless= True, text_mode = True)
 
@@ -49,13 +65,7 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
     if not res_crawl:
         res_crawl = ""
 
-    testo_h= res.html
-
-    with open("goldentext_grezzo.txt", "w", encoding="UTF-8") as f:
-        f.write(testo_h)
-
-
-     #Parsing testo
+    #Parsing testo
 
     frasi_spia = [
         r"Report a problem on this page",
@@ -72,8 +82,6 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
     parsed_text = re.sub(r'_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
 
-    extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
-
     output = {
         "url": url,
         "domain": "travel.gc.ca",
@@ -86,8 +94,8 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
 
 
 if __name__ == "__main__":
-     url="https://travel.gc.ca/travelling/children/consent-letter"
-     asyncio.run(parser_travel(url))
+    url="https://travel.gc.ca/travelling/children/consent-letter"
+    asyncio.run(parser_travel(url))
 
 
 

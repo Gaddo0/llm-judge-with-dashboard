@@ -7,11 +7,11 @@ import os
 
 # Importiamo i modelli Pydantic del frontend per la validazione delle risposte
 from modelli_pydantic import (
-    ParsedDocument, 
-    GoldStandard, 
-    EvaluationResponse, 
-    JudgeEvaluation, 
-    DbStats, 
+    ParsedDocument,
+    GoldStandard,
+    EvaluationResponse,
+    JudgeEvaluation,
+    DbStats,
     SystemStatus
 )
 
@@ -25,7 +25,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 # URL del server di logica (backend)
-BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8003")
+BACKEND_URL = os.getenv("BACKEND_URL", "http://backend:8003")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -57,7 +57,7 @@ async def home(request: Request):
 
     return templates.TemplateResponse(
         request=request,
-        name="home.html", 
+        name="index.html",
         context={
         "status": system_status,
         "stats": stats_obj,  # Passiamo l'oggetto Pydantic completo a Jinja2
@@ -234,13 +234,13 @@ async def gold_standard_add(request: Request, url: str = Form(...), gold_text: s
 
         # 2. Inserimento in web_resources
         requests.post(f"{BACKEND_URL}/add_web_resource", json={
-            "url": url, 
+            "url": url,
             "html_text": parse_res.html_text
         }, timeout=3)
 
         # 3. Inserimento/Aggiornamento nel Gold Standard
         res_gs = requests.post(f"{BACKEND_URL}/add_gold_standard", json={
-            "url": url, 
+            "url": url,
             "gold_text": gold_text
         }, timeout=3)
         

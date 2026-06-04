@@ -4,8 +4,8 @@
 {% block content %}
 <div class="card">
     <h2>Stato del Sistema</h2>
-    <p>Connessione al Server di Logica (Backend): 
-        {% if status == "Online" %}
+    <p>Connessione al Server di Logica (Backend):
+        {% if status != "Sconosciuto" %}
             <span style="color: green; font-weight: bold;">🟢 {{ status }}</span>
         {% else %}
             <span style="color: red; font-weight: bold;">🔴 Offline / Sconosciuto</span>

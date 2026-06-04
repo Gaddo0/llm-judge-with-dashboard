@@ -1,13 +1,31 @@
 import asyncio
+import re
+import requests
 from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, CacheMode
 from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
-import re
 
 async def parser_wikipedia(url: str, html_text: str = None) -> dict:
     """
     Estrae l'HTML dalla pagina di Wikipedia, lo converte in Markdown e lo ripulisce dal rumore
     (banner, link correlati).
     """
+
+    extracted_title = "Titolo non trovato"
+
+    if not html_text:
+        try:
+            headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+            response = requests.get(url, headers=headers, timeout=15)
+            if response.status_code == 200:
+                html_text = response.text
+        except Exception as e:
+            print(f"Errore nel download preventivo: {e}")
+
+    if html_text:
+        match = re.search(r'<title[^>]*>(.*?)</title>', html_text, re.IGNORECASE | re.DOTALL)
+        if match:
+            extracted_title = match.group(1).strip()
+
     md_generator = DefaultMarkdownGenerator(
         options = {
             "ignore_links": True,
@@ -17,17 +35,17 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
 
     """
     Configurazione crawler e browser per ricerca più precisa. La ricerca avviene solo nelle sezioni
-    rilevanti 
+    rilevanti
     """
     browser_cfg = BrowserConfig(headless=True, text_mode=True)
 
     crawler_cfg = CrawlerRunConfig(
         cache_mode = CacheMode.BYPASS,
-        excluded_tags=['header','footer','figure'], #esclude questi tag
+        excluded_tags=['header','footer','figure'],
         exclude_external_links=True,
         word_count_threshold=15,
-        css_selector= "#firstHeading, .mw-content-ltr.mw-parser-output", #cerca solo in questi tag/id/classi
-        excluded_selector= "#mwfg, .infobox.sinottico", #tag/classi/id esclusi
+        css_selector= "#firstHeading, .mw-content-ltr.mw-parser-output",
+        excluded_selector= "#mwfg, .infobox.sinottico",
         markdown_generator = md_generator
     )
 
@@ -56,12 +74,6 @@ async def parser_wikipedia(url: str, html_text: str = None) -> dict:
     parsed_text = re.sub(r'\#', '', parsed_text) #eliminare
     parsed_text = re.sub(r'\*', '', parsed_text) #eliminare
     parsed_text = re.sub(r'\|+', ' ', parsed_text)
-
-    with open("goldentext_grezzo.txt", "w", encoding="UTF-8") as f:
-        f.write(parsed_text)
-    
-
-    extracted_title = getattr(res, 'title', 'Titolo Non Trovato')
 
     output = {
         "url": url,
