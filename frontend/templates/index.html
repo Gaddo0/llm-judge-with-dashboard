@@ -3,41 +3,73 @@
 
 {% block content %}
 <div class="card">
-    <h2>Stato del Sistema</h2>
-    <p>Connessione al Server di Logica (Backend):
-        {% if status != "Sconosciuto" %}
-            <span style="color: green; font-weight: bold;">🟢 {{ status }}</span>
-        {% else %}
-            <span style="color: red; font-weight: bold;">🔴 Offline / Sconosciuto</span>
-        {% endif %}
-    </p>
+    <h2>Componenti del Gruppo</h2>
+    <ul class="group-list">
+        <li><strong>Studente 1:</strong> Iannone Gabriele (Matricola: 2136025)</li>
+        <li><strong>Studente 2:</strong> Buzi Andrea (Matricola: 2131626)</li>
+        <li><strong>Studente 3:</strong> De Troia Giuseppe (Matricola: 2106159)</li>
+    </ul>
 </div>
 
 <div class="card">
-    <h2>Panoramica Database</h2>
-    {% if stats %}
+    <h2>Stato dei Componenti del Sistema</h2>
+    <div class="status-grid">
+        
+        <div class="status-box {% if status_obj and status_obj.backend == 'ok' %}status-ok{% else %}status-error{% endif %}">
+            <span class="status-label">Backend Server</span>
+            <span class="status-value">
+                {% if status_obj and status_obj.backend == "ok" %} Attivo (OK) {% else %} Errore / Offline {% endif %}
+            </span>
+        </div>
+
+        <div class="status-box {% if status_obj and status_obj.database == 'ok' %}status-ok{% else %}status-error{% endif %}">
+            <span class="status-label">Database (MariaDB)</span>
+            <span class="status-value">
+                {% if status_obj and status_obj.database == "ok" %} Connesso (OK) {% else %} Disconnesso {% endif %}
+            </span>
+        </div>
+
+        <div class="status-box {% if status_obj and status_obj.ollama == 'ok' %}status-ok{% else %}status-error{% endif %}">
+            <span class="status-label">LLM Judge (Ollama)</span>
+            <span class="status-value">
+                {% if status_obj and status_obj.ollama == "ok" %} Disponibile (OK) {% else %} Non Raggiungibile {% endif %}
+            </span>
+        </div>
+
+    </div>
+</div>
+
+<div class="card">
+    <h2>Domini Supportati e Statistiche DB</h2>
+    {% if stats and stats.web_resources %}
     <table>
-        <tr>
-            <th>Risorse Web (HTML grezzo)</th>
-            <td>{{ stats.total_web_resources }}</td>
-        </tr>
-        <tr>
-            <th>Documenti nel Gold Standard</th>
-            <td>{{ stats.total_gold_standard_entries }}</td>
-        </tr>
-        <tr>
-            <th>Accuratezza (F1-Score Medio Storico)</th>
-            <td>
-                {% if stats.average_eval_f1 %}
-                    {{ stats.average_eval_f1 | round(3) }}
-                {% else %}
-                    N/A
-                {% endif %}
-            </td>
-        </tr>
+        <thead>
+            <tr>
+                <th>Dominio Supportato</th>
+                <th class="text-center">Risorse HTML</th>
+                <th class="text-center">Voci Gold Standard</th>
+                <th class="text-center">F1-Score Medio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for domain, count in stats.web_resources.items() %}
+            <tr>
+                <td><code class="domain-badge">{{ domain }}</code></td>
+                <td class="text-center">{{ count }}</td>
+                <td class="text-center">{{ stats.gold_standard.get(domain, 0) }}</td>
+                <td class="text-center bold">
+                    {% if stats.avg_eval and stats.avg_eval.get(domain) and stats.avg_eval[domain].get('token_level_eval') %}
+                        {{ stats.avg_eval[domain]['token_level_eval'].get('f1', 0.0) | round(3) }}
+                    {% else %}
+                        <span class="not-available">N/A</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
     {% else %}
-    <p>Impossibile recuperare le statistiche in questo momento.</p>
+    <p class="empty-state">Impossibile recuperare i domini o le statistiche in questo momento.</p>
     {% endif %}
 </div>
 {% endblock %}

@@ -32,11 +32,14 @@ class JudgeEvaluation(BaseModel):
     details: Optional[Dict[str, Any]] = None
 
 class DbStats(BaseModel):
-    """Mappa la risposta dell'endpoint /db_stats"""
-    total_web_resources: int
-    total_gold_standard_entries: int
-    average_eval_f1: float
+    """Mappa la risposta dell'endpoint /db_stats, i dati sono raggruppati per dominio"""
+    web_resources: Dict[str, int]
+    gold_standard: Dict[str, int]
+    avg_eval: Dict[str, Any]
+    avg_eval_judge: Dict[str, Any]
 
 class SystemStatus(BaseModel):
-    """Mappa la risposta dell'endpoint /status"""
-    status: str
+    """Mappa la risposta dell'endpoint /status sui 3 container richiesti"""
+    backend: str
+    database: str
+    ollama: str

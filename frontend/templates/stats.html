@@ -6,8 +6,8 @@
     <h2>Statistiche Globali Database</h2>
     {% if stats %}
     <ul>
-        <li>Pagine Web scaricate (web_resources): <b>{{ stats.total_web_resources }}</b></li>
-        <li>Campioni con testo pulito (Gold Standard): <b>{{ stats.total_gold_standard_entries }}</b></li>
+        <li>Pagine Web scaricate (web_resources): <b>{{ stats.total_web_resources | default(0) }}</b></li>
+        <li>Campioni con testo pulito (Gold Standard): <b>{{ stats.total_gold_standard_entries | default(0) }}</b></li>
     </ul>
     {% else %}
     <p>I dati statistici non sono attualmente disponibili.</p>
@@ -34,15 +34,15 @@
         <table style="background: white;">
             <tr>
                 <th>Macro-Precision Media</th>
-                <td>{{ eval_result.precision | round(4) }}</td>
+                <td>{{ eval_result.precision | default(0.0) | float | round(4) }}</td>
             </tr>
             <tr>
                 <th>Macro-Recall Media</th>
-                <td>{{ eval_result.recall | round(4) }}</td>
+                <td>{{ eval_result.recall | default(0.0) | float | round(4) }}</td>
             </tr>
             <tr>
                 <th style="font-size: 1.1em; color: #822433;">F1-Score Globale</th>
-                <td style="font-size: 1.1em; font-weight: bold; color: #822433;">{{ eval_result.f1 | round(4) }}</td>
+                <td style="font-size: 1.1em; font-weight: bold; color: #822433;">{{ eval_result.f1 | default(0.0) | float | round(4) }}</td>
             </tr>
         </table>
     </div>

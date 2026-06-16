@@ -14,7 +14,7 @@
     <h1>Minerva Web UI</h1>
     <nav>
         <a href="/">Home</a>
-        <a href="/parser_tester">Parser Tester</a>
+        <a href="/parser">Parser Tester</a>
         <a href="/gold_standard">Gold Standard</a>
         <a href="/stats">Stats & Eval</a>
     </nav>
@@ -22,10 +22,10 @@
 
 <div class="container">
     {% if error %}
-    <div class="alert error">⚠️ {{ error }}</div>
+    <div class="alert error">{{ error }}</div>
     {% endif %}
     {% if success %}
-    <div class="alert success">✅ {{ success }}</div>
+    <div class="alert success">{{ success }}</div>
     {% endif %}
 
     {% block content %}{% endblock %}

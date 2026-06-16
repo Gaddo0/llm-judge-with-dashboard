@@ -4,24 +4,46 @@
 {% block content %}
 <div class="card">
     <h2>Aggiungi al Dataset (Gold Standard)</h2>
-    <p style="font-size: 14px; color: #666;">Inserisci un URL e incolla il testo "ideale" e privo di rumore che il parser dovrebbe teoricamente estrarre. Il sistema si occuperà di salvare il sorgente HTML e associarlo a questo testo di riferimento.</p>
+    <p style="font-size: 14px; color: #666; margin-bottom: 1.5rem;">
+        <b>Fase 1:</b> Inserisci l'URL per scaricare il codice HTML.<br>
+        <b>Fase 2:</b> Copia il testo d'interesse dall'HTML e incollalo nel box a destra come "Testo Ideale" (Gold Text).
+    </p>
     
-    <form method="POST" action="/gold_standard/add">
-        <label>URL della pagina:</label>
-        <input type="url" name="url" required>
-        
-        <label>Testo di Riferimento Ideale (Gold Text):</label>
-        <textarea name="gold_text" style="height: 150px;" required></textarea>
-        
-        <button type="submit" style="background-color: #28a745;">Salva nel Dataset</button>
+    <form method="POST" action="/gold_standard/fetch_html" class="form-inline">
+        <input type="url" name="url" placeholder="https://..." value="{{ url if url else '' }}" required>
+        <input type="hidden" name="selected_domain" value="{{ selected_domain if selected_domain else '' }}">
+        <button type="submit">1. Scarica HTML</button>
     </form>
+
+    {% if preview_html %}
+    <hr style="margin: 20px 0; border: 0; border-top: 1px solid #e2e8f0;">
+    
+    <div class="comparison-grid">
+        <div>
+            <label style="display: block; margin-bottom: 0.5rem;">Codice HTML Scaricato (copia il testo da qui):</label>
+            <div class="text-preview-box" style="height: 300px;">{{ preview_html }}</div>
+        </div>
+        
+        <div>
+            <form method="POST" action="/gold_standard/add">
+                <input type="hidden" name="url" value="{{ url }}">
+                <input type="hidden" name="html_text" value="{{ preview_html }}">
+                
+                <label style="display: block; margin-bottom: 0.5rem;">Testo di Riferimento Ideale (Gold Text):</label>
+                <textarea name="gold_text" style="height: 300px; resize: none;" required placeholder="Incolla qui il testo pulito, rigorosamente senza Markdown o tag HTML..."></textarea>
+                
+                <button type="submit" style="background-color: #28a745; width: 100%; margin-top: 10px;">2. Salva nel Dataset</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
 </div>
 
 <div class="card">
     <h2>Gestione URL Monitorati</h2>
     <form method="GET" action="/gold_standard">
-        <label>Esplora gli URL salvati nel dataset divisi per dominio:</label>
-        <select name="selected_domain" onchange="this.form.submit()">
+        <label for="domain-select">Esplora gli URL salvati nel dataset divisi per dominio:</label>
+        <select id="domain-select" name="selected_domain" onchange="this.form.submit()">
             <option value="">-- Seleziona un Dominio --</option>
             {% for d in domains %}
             <option value="{{ d }}" {% if d == selected_domain %}selected{% endif %}>{{ d }}</option>
@@ -30,28 +52,32 @@
     </form>
 
     {% if selected_domain %}
-        <h4 style="margin-top: 20px;">URL registrati nel DB per: {{ selected_domain }}</h4>
+        <h4 style="margin-top: 20px; color: #007bff;">URL registrati nel DB per: <i>{{ selected_domain }}</i></h4>
         {% if urls %}
-            <table style="margin-top: 10px;">
-                <tr>
-                    <th>URL</th>
-                    <th style="width: 100px; text-align: center;">Azione</th>
-                </tr>
-                {% for u in urls %}
-                <tr>
-                    <td><a href="{{ u }}" target="_blank">{{ u }}</a></td>
-                    <td style="text-align: center;">
-                        <form method="POST" action="/gold_standard/delete" style="margin: 0;">
-                            <input type="hidden" name="url" value="{{ u }}">
-                            <input type="hidden" name="selected_domain" value="{{ selected_domain }}">
-                            <button type="submit" class="danger" style="padding: 5px 10px; font-size: 12px;">Rimuovi</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
+            <table class="data-table" style="margin-top: 15px;">
+                <thead>
+                    <tr>
+                        <th>URL</th>
+                        <th style="width: 120px; text-align: center;">Azione</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in urls %}
+                    <tr>
+                        <td><a href="{{ u }}" target="_blank" style="color: #007bff; word-break: break-all;">{{ u }}</a></td>
+                        <td style="text-align: center;">
+                            <form method="POST" action="/gold_standard/delete" style="margin: 0; display: inline;">
+                                <input type="hidden" name="url" value="{{ u }}">
+                                <input type="hidden" name="selected_domain" value="{{ selected_domain }}">
+                                <button type="submit" class="btn-danger">Rimuovi</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         {% else %}
-            <p style="color: #666; font-style: italic;">Nessuna risorsa trovata per questo dominio.</p>
+            <p style="color: #666; font-style: italic; margin-top: 15px;">Nessuna risorsa trovata per questo dominio.</p>
         {% endif %}
     {% endif %}
 </div>

@@ -5,12 +5,30 @@
 <div class="card">
     <h2>Test Estrazione Pagina Web</h2>
     <form method="POST" action="/parser_tester">
+        
+        {% if gold_standard_urls %}
+        <label>Seleziona un URL dal Gold Standard (Opzionale):</label>
+        <select onchange="document.getElementById('url').value = this.value;" style="margin-bottom: 15px;">
+            <option value="">-- Scegli un URL già monitorato --</option>
+            {% for g_url in gold_standard_urls %}
+            <option value="{{ g_url }}">{{ g_url }}</option>
+            {% endfor %}
+        </select>
+        {% endif %}
+
         <label for="url">URL della pagina (Domini supportati: {{ domains | join(', ') }}):</label>
         <input type="url" id="url" name="url" placeholder="https://www..." value="{{ url or '' }}" required>
         
-        <div style="margin-bottom: 15px;">
+        <div class="form-inline-group" style="margin-bottom: 15px;">
+            <input type="checkbox" id="local" name="local" value="true" {% if local %}checked{% endif %}>
+            <label for="local" style="font-weight: normal; margin-right: 25px; color: #822433;">
+                <b>Usa Cache Locale</b> (usa l'HTML nel DB se presente)
+            </label>
+
             <input type="checkbox" id="run_judge" name="run_judge" value="true">
-            <label for="run_judge" style="font-weight: normal;">Esegui anche la valutazione qualitativa LLM-as-a-Judge (richiede GPU/Tempo)</label>
+            <label for="run_judge" style="font-weight: normal;">
+                Esegui valutazione LLM-as-a-Judge (richiede tempo)
+            </label>
         </div>
         
         <button type="submit">Avvia Parsing</button>
@@ -22,35 +40,63 @@
     <h3>Risultati Estrazione</h3>
     <p><b>Titolo:</b> {{ result.title }}</p>
     <p><b>Dominio Riconosciuto:</b> {{ result.domain }}</p>
-    <label>Testo Parsato Pulito:</label>
-    <textarea style="height: 200px;" readonly>{{ result.parsed_text }}</textarea>
+    
+    <div class="comparison-grid">
+        <div>
+            <label>HTML Grezzo (Sorgente):</label>
+            <div class="text-preview-box" style="height: 300px;">{{ result.html_text }}</div>
+        </div>
+        <div>
+            <label>Testo Parsato (Markdown):</label>
+            <div class="text-preview-box" style="height: 300px;">{{ result.parsed_text }}</div>
+        </div>
+    </div>
 </div>
 
     {% if gold_text %}
     <div class="card" style="border-left: 5px solid #28a745;">
-        <h3>Valutazione Automatica</h3>
+        <h3>Valutazione rispetto al Gold Standard</h3>
         <p><i>Il testo estratto è stato confrontato con la versione ideale presente nel dataset.</i></p>
         
+        <label>Testo Ideale di Riferimento (Gold Text):</label>
+        <div class="text-preview-box" style="height: 150px; background-color: #f0fdf4; border-color: #c3e6cb;">{{ gold_text }}</div>
+        
         {% if eval %}
-        <ul style="font-size: 18px;">
-            <li>🎯 <b>Precision:</b> {{ eval.precision | round(3) }}</li>
-            <li>🔍 <b>Recall:</b> {{ eval.recall | round(3) }}</li>
-            <li>📈 <b>F1-Score:</b> {{ eval.f1 | round(3) }}</li>
+        <h4 style="margin-top: 20px;">Metriche Quantitative Token-Level</h4>
+        <ul style="font-size: 16px; background: #fff; padding: 15px; border: 1px solid #ddd; border-radius: 5px; list-style-type: none;">
+            <li style="margin-bottom: 8px;">
+                <b>Precision:</b> {{ eval.precision | default(0.0) | float | round(3) }}
+            </li>
+            <li style="margin-bottom: 8px;">
+                <b>Recall:</b> {{ eval.recall | default(0.0) | float | round(3) }}
+            </li>
+            <li>
+                <b>F1-Score:</b> {{ eval.f1 | default(0.0) | float | round(3) }}
+            </li>
         </ul>
         {% endif %}
         
         {% if judge %}
         <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
-        <h4>🤖 Feedback LLM ({{ judge.model_name }})</h4>
-        <p><b>Voto:</b> <span style="font-size: 20px; font-weight:bold;">{{ judge.judge_score }} / 5</span></p>
-        <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; font-style: italic;">
+        <h4>Feedback LLM-as-a-Judge ({{ judge.model_name }})</h4>
+        
+        <p><b>Voto:</b> 
+            {% if judge.judge_score and judge.judge_score | int >= 4 %}
+                <span style="font-size: 20px; font-weight: bold; color: #28a745;">{{ judge.judge_score }} / 5</span>
+            {% elif judge.judge_score and judge.judge_score | int == 3 %}
+                <span style="font-size: 20px; font-weight: bold; color: #ffc107;">{{ judge.judge_score }} / 5</span>
+            {% else %}
+                <span style="font-size: 20px; font-weight: bold; color: #dc3545;">{{ judge.judge_score | default(0) }} / 5</span>
+            {% endif %}
+        </p>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; font-style: italic; border-left: 4px solid #005A9C;">
             "{{ judge.judge_feedback }}"
         </div>
         {% endif %}
     </div>
     {% else %}
-    <div class="alert" style="background-color: #e2e3e5; color: #383d41;">
-        ℹ️ Questo URL non è presente nel dataset Gold Standard. Il testo è stato estratto ma non è possibile calcolare le metriche di accuratezza automatica. Aggiungilo dal <a href="/gold_standard">Builder</a>.
+    <div class="alert" style="background-color: #e2e3e5; color: #383d41; margin-top: 20px;">
+        Questo URL non è presente nel dataset Gold Standard. Il testo è stato estratto ma non è possibile calcolare le metriche di accuratezza automatica. Aggiungilo dal <a href="/gold_standard">Builder</a>.
     </div>
     {% endif %}
 {% endif %}
