@@ -293,6 +293,9 @@ async def full_gs_eval(domain: str = Query(...)):
     total_precision, total_recall, total_f1 = 0.0, 0.0, 0.0
     parser_function = PARSER_DISPATCHER.get(domain)
     
+    conn = get_db_connection()
+    cursor = conn.cursor() if conn else None
+    
     for entry in gs_list:
         gold_text = entry.get("gold_text", "")
         url = entry.get("url", "")
@@ -303,11 +306,32 @@ async def full_gs_eval(domain: str = Query(...)):
         except Exception:
             parsed_text = ""
         
+        # Calcolo delle metriche
         res = calculate_token_level_eval(parsed_text, gold_text)
         total_precision += res["precision"]
         total_recall += res["recall"]
         total_f1 += res["f1"]
         
+        # 2. SALVA I RISULTATI NEL DB AD OGNI CICLO
+        if cursor:
+            try:
+                cursor.execute("""
+                    INSERT INTO evaluations (resource_url, precision_val, recall_val, f1_val, llm_score, llm_feedback) 
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE 
+                    precision_val=VALUES(precision_val), 
+                    recall_val=VALUES(recall_val), 
+                    f1_val=VALUES(f1_val)
+                """, (url, res["precision"], res["recall"], res["f1"], 0.0, ""))
+            except Exception as e:
+                print(f"Errore salvataggio valutazione per {url}: {e}")
+
+    # 3. COMMIT E CHIUSURA
+    if conn:
+        conn.commit()
+        if cursor: cursor.close()
+        conn.close()
+
     count = len(gs_list)
     avg_eval = TokenLevelEval(
         precision=round(total_precision / count, 4),
@@ -403,7 +427,7 @@ def get_db_stats():
                     AVG(e.f1_val), 
                     AVG(e.llm_score)
                 FROM web_resources w
-                JOIN evaluations e ON w.url = e.url
+                JOIN evaluations e ON w.url = e.resource_url
                 GROUP BY w.domain
             """)
             for row in cursor.fetchall():

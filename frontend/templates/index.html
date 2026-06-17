@@ -59,7 +59,7 @@
                 <td class="text-center">{{ stats.gold_standard.get(domain, 0) }}</td>
                 <td class="text-center bold">
                     {% if stats.avg_eval and stats.avg_eval.get(domain) and stats.avg_eval[domain].get('token_level_eval') %}
-                        {{ stats.avg_eval[domain]['token_level_eval'].get('f1', 0.0) | round(3) }}
+                        {{ stats.avg_eval[domain]['token_level_eval'].get('f1', 0.0) | float | round(4) }}
                     {% else %}
                         <span class="not-available">N/A</span>
                     {% endif %}
