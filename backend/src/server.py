@@ -69,28 +69,24 @@ async def lifespan(app: FastAPI):
                         gold_text = entry.get("gold_text", "")
                         
                         try:
+                            # INSERIMENTO IN WEB_RESOURCES
                             cursor.execute(
                                 "INSERT INTO web_resources (url, domain, title, html_text) VALUES (?, ?, ?, ?)",
                                 (url, domain, title, html_text)
                             )
-                            cursor.execute("SELECT id FROM web_resources WHERE url = ?", (url,))
-                            row = cursor.fetchone()
-                            
-                            if row and gold_text:
-                                resource_id = row[0]
-                                try:
-                                    cursor.execute(
-                                        "INSERT INTO gold_standard (resource_id, gold_text) VALUES (?, ?)",
-                                        (resource_id, gold_text)
-                                    )
-                                except mariadb.Error:
-                                    cursor.execute(
-                                        "INSERT INTO gold_standard (url, gold_text) VALUES (?, ?)",
-                                        (url, gold_text)
-                                    )
                         except mariadb.IntegrityError:
-                            pass
+                            pass # Se esiste già, andiamo oltre
                             
+                        # INSERIMENTO IN GOLD_STANDARD (USANDO DIRETTAMENTE L'URL!)
+                        if gold_text:
+                            try:
+                                cursor.execute(
+                                    "INSERT INTO gold_standard (url, gold_text) VALUES (?, ?)",
+                                    (url, gold_text)
+                                )
+                            except mariadb.IntegrityError:
+                                pass
+                                
                 conn.commit()
                 print("Popolamento automatico completato con successo!")
             else:
@@ -218,9 +214,8 @@ def get_gold_standard_urls(domain: str = Query(...)):
     try:
         cursor = conn.cursor()
         
-        # Proviamo a estrarre gli URL facendo una JOIN tra web_resources e gold_standard
+        # JOIN tramite URL (corretto per il tuo schema)
         try:
-            # Tenta la query assumendo che le tabelle siano collegate tramite 'url'
             cursor.execute("""
                 SELECT w.url 
                 FROM web_resources w 
@@ -354,17 +349,12 @@ def add_gold_standard(payload: AddGoldStandardRequest):
     cursor = None
     try:
         cursor = conn.cursor()
-        cursor.execute("SELECT id FROM web_resources WHERE url = ?", (payload.url,))
-        row = cursor.fetchone()
-        
-        if not row:
-            raise HTTPException(status_code=404, detail="Risorsa Web non trovata")
-            
-        resource_id = row[0]
         try:
-            cursor.execute("INSERT INTO gold_standard (resource_id, gold_text) VALUES (?, ?)", (resource_id, payload.gold_text))
+            # INSERIMENTO USANDO URL DIRETTAMENTE
+            cursor.execute("INSERT INTO gold_standard (url, gold_text) VALUES (?, ?)", (payload.url, payload.gold_text))
         except mariadb.IntegrityError:
-            cursor.execute("UPDATE gold_standard SET gold_text = ? WHERE resource_id = ?", (payload.gold_text, resource_id))
+            # AGGIORNAMENTO USANDO URL DIRETTAMENTE
+            cursor.execute("UPDATE gold_standard SET gold_text = ? WHERE url = ?", (payload.gold_text, payload.url))
         conn.commit()
     finally:
         if cursor is not None: cursor.close()
@@ -413,7 +403,7 @@ def get_db_stats():
                     AVG(e.f1_val), 
                     AVG(e.llm_score)
                 FROM web_resources w
-                JOIN evaluations e ON w.url = e.resource_url
+                JOIN evaluations e ON w.url = e.url
                 GROUP BY w.domain
             """)
             for row in cursor.fetchall():
@@ -429,8 +419,8 @@ def get_db_stats():
                     avg_judges[domain] = {
                         "judge_score": round(row[4] or 0.0, 4)
                     }
-        except mariadb.Error as e:
-            pass # Tabella inesistente o nomi colonne vecchi, non crashare
+        except mariadb.Error:
+            pass 
             
         return DbStats(
             web_resources=web_res,
@@ -470,7 +460,8 @@ def delete_gold_standard(payload: DeleteRequest):
     cursor = None
     try:
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM gold_standard WHERE resource_id = (SELECT id FROM web_resources WHERE url = ?)", (payload.url,))
+        # ELIMINAZIONE USANDO URL
+        cursor.execute("DELETE FROM gold_standard WHERE url = ?", (payload.url,))
         conn.commit()
         if cursor.rowcount == 0:
             raise HTTPException(status_code=404, detail="Gold Standard non trovato")
@@ -496,7 +487,7 @@ def get_db_schema():
                 colonne = cursor.fetchall()
                 schema_struttura[tabella] = [colonna[0] for colonna in colonne]
             except mariadb.Error:
-                pass # Se la tabella non esiste, la salta semplicemente
+                pass 
     except mariadb.Error as e:
         raise HTTPException(status_code=500, detail=f"Errore schema: {str(e)}")
     finally:
