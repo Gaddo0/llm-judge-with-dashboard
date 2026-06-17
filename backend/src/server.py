@@ -255,18 +255,32 @@ def get_db_stats():
 
 @app.get("/status", response_model=StatusResponse)
 def get_status():
-    db_status = "Online"
+    # Il backend risponde, quindi è "ok"
+    backend_status = "ok"
+    
+    # Controllo Database
+    db_status = "ok"
     conn = get_db_connection()
-    if not conn: db_status = "Offline"
-    else: conn.close()
+    if not conn: 
+        db_status = "error"
+    else: 
+        conn.close()
         
-    llm_status = "Offline"
+    # Controllo Ollama
+    llm_status = "error"
     try:
         r = requests.get("http://ollama:11434/", timeout=2)
-        if r.status_code == 200: llm_status = "Online"
-    except: pass
+        if r.status_code == 200: 
+            llm_status = "ok"
+    except: 
+        pass
         
-    return StatusResponse(status=f"API: Online | DB: {db_status} | LLM: {llm_status}")
+    # Restituisce l'oggetto JSON con la struttura esatta richiesta
+    return StatusResponse(
+        backend=backend_status, 
+        database=db_status, 
+        ollama=llm_status
+    )
 
 @app.delete("/web_resource")
 def delete_web_resource(payload: DeleteRequest):

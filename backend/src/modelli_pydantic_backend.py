@@ -55,7 +55,9 @@ class DeleteRequest(BaseModel):
     url: str
 
 class StatusResponse(BaseModel):
-    status: str
+    backend: str
+    database: str
+    ollama: str
 
 class TokenLevelEval(BaseModel):
     precision: float
