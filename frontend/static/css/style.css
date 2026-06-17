@@ -111,9 +111,13 @@ button:hover {
 .comparison-grid {
     display: flex;
     gap: 20px;
+    width: 100%; /* Assicura che la griglia non esca dal contenitore padre */
 }
+
 .comparison-grid > div {
-    flex: 1;
+    flex: 1 1 0%; /* Il segreto è lo '0%': partono da 0 e si dividono lo spazio 50/50 */
+    min-width: 0; /* Permette al div di restringersi */
+    max-width: calc(50% - 10px); /* Forza un limite fisico insuperabile (50% meno metà del gap) */
 }
 
 /* Box grigio per mostrare l'HTML o il testo pulito con lo scroll interno */
@@ -122,9 +126,11 @@ button:hover {
     border: 1px solid #ccc;
     padding: 10px;
     height: 300px;
-    overflow-y: scroll;
+    overflow-y: auto;
     font-family: monospace;
-    white-space: pre-wrap;
+    white-space: pre-wrap; /* Rispetta gli a capo ma wrappa il testo */
+    word-break: break-all; /* TAGLIO AGGRESSIVO: spezza la parola/codice a fine riga anche senza spazi */
+    overflow-wrap: anywhere; /* Regola di sicurezza aggiuntiva per i browser moderni */
 }
 
 /* --- TABELLE --- */
