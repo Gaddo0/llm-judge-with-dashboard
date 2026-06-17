@@ -46,6 +46,7 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
         exclude_external_links=True,
         word_count_threshold=15,
         css_selector= "title,main ",
+        excluded_tags=['figure', 'figcaption', 'picture'],
         excluded_selector= ".ecb-publicationDate, .ecb-authors, .info-box.-blue.-stars.-italic, .related-topics, .title, .ecb-small, .ecb-footnoteinlinetext, .title ul .footnotes, div.footnotes, [data-footnote-id], [id^='footnote-'], .address-box.-top-arrow ",
         markdown_generator = md_generator
     )
