@@ -38,19 +38,18 @@ def populate_database():
                     gold_text = item.get("gold_text", "")
 
                     try:
-                        # 1. Inseriamo la risorsa web
+                        # 1. Inseriamo la risorsa web (la PK è direttamente l'URL)
                         cursor.execute(
                             "INSERT INTO web_resources (url, domain, title, html_text) VALUES (?, ?, ?, ?)",
                             (url, domain, title, html_text)
                         )
-                        # Recuperiamo l'ID appena generato (ci serve per la Foreign Key!)
-                        resource_id = cursor.lastrowid
-
-                        # 2. Inseriamo il relativo Gold Standard
+                        
+                        # 2. Inseriamo il relativo Gold Standard usando l'URL come Foreign Key!
                         cursor.execute(
-                            "INSERT INTO gold_standard (resource_id, gold_text) VALUES (?, ?)",
-                            (resource_id, gold_text)
+                            "INSERT INTO gold_standard (url, gold_text) VALUES (?, ?)",
+                            (url, gold_text)
                         )
+                        
                     except mariadb.IntegrityError:
                         # Se l'URL esiste già, lo ignoriamo senza far crashare lo script
                         print(f"  -> SKIPPED: URL già presente ({url})")
@@ -63,8 +62,10 @@ def populate_database():
     except Exception as e:
         print(f"❌ Errore durante l'inserimento: {e}")
     finally:
-        cursor.close()
-        conn.close()
+        if 'cursor' in locals() and cursor:
+            cursor.close()
+        if conn:
+            conn.close()
 
 if __name__ == "__main__":
     populate_database()
