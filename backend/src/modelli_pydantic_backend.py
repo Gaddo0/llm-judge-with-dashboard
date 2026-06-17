@@ -3,7 +3,8 @@ from typing import List, Optional, Dict, Any
 
 class ParseRequest(BaseModel):
     url: str
-    html_text: str
+    local: Optional[bool] = False
+    html_text: Optional[str] = None
 
 class ParseResponse(BaseModel):
     url: str
@@ -35,6 +36,12 @@ class EvaluateRequest(BaseModel):
 class EvaluateJudgeRequest(BaseModel):
     parsed_text: str
     gold_text: str
+
+class DbStats(BaseModel):
+    web_resources: Dict[str, int]
+    gold_standard: Dict[str, int]
+    avg_eval: Dict[str, Dict[str, Any]]
+    avg_eval_judge: Dict[str, Dict[str, Any]]
 
 class EvaluateJudgeResponse(BaseModel):
     model_name: str

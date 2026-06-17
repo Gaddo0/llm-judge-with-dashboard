@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Query
 from modelli_pydantic_backend import (
     DeleteRequest, EvaluateJudgeRequest, EvaluateJudgeResponse, ParseRequest, ParseResponse, DomainsResponse,
     GoldStandardResponse, GoldStandardUrlsResponse, FullGoldStandardResponse, AddWebResourceRequest, StatusResponse,
-    AddGoldStandardRequest, EvaluateRequest, EvaluateResponse, StatusResponse, TokenLevelEval
+    AddGoldStandardRequest, EvaluateRequest, EvaluateResponse, TokenLevelEval, DbStats
 )
 
 # Importa le funzioni di utilità per il Gold Standard
@@ -75,7 +75,9 @@ async def parse_url(url: str = Query(...)):
 @app.post("/parse", response_model=ParseResponse)
 async def parse_post_endpoint(payload: ParseRequest):
     """
-    Effettua il parsing di un documento passando l'HTML in locale.
+    Effettua il parsing di un documento.
+    Se 'local' è True e c'è 'html_text', usa il testo locale.
+    Se 'local' è False, si scarica l'HTML direttamente dall'URL.
     """
     domains = load_domains()
     domain = next((d for d in domains if d in payload.url), None)
@@ -86,8 +88,16 @@ async def parse_post_endpoint(payload: ParseRequest):
     parser_function = PARSER_DISPATCHER.get(domain)
 
     try:
-        # Passiamo URL e HTML grezzo al parser
-        parser_result = await parser_function(url=payload.url, html_text=payload.html_text)
+        # Se il frontend ci dice che è locale E ha inviato l'HTML, passiamo entrambi
+        if getattr(payload, 'local', False) and payload.html_text:
+            parser_result = await parser_function(url=payload.url, html_text=payload.html_text)
+            
+        # Altrimenti (local=False), passiamo SOLO l'URL e il parser lo scaricherà da internet
+        else:
+            parser_result = await parser_function(url=payload.url)
+            
+    except ConnectionError as e:
+        raise HTTPException(status_code=404, detail=f"URL irraggiungibile: {str(e)}")
     except Exception as e:
         raise HTTPException(
             status_code=500,
@@ -95,7 +105,6 @@ async def parse_post_endpoint(payload: ParseRequest):
         )
         
     return ParseResponse(**parser_result)
-
 
 
 # Endpoint relativi al gold standard
@@ -229,28 +238,82 @@ def add_gold_standard(payload: AddGoldStandardRequest):
         conn.close()
     return {"status": "ok"}
 
-@app.get("/db_stats")
+@app.get("/db_stats", response_model=DbStats)
 def get_db_stats():
     conn = get_db_connection()
-    if not conn: raise HTTPException(status_code=500, detail="Database offline")
+    if not conn: 
+        raise HTTPException(status_code=500, detail="Database offline")
+    
+    # 1. Inizializziamo i dizionari in modo che contengano tutti i domini supportati 
+    # partendo da valori a zero. Questo evita errori nel frontend se un dominio non ha ancora dati.
+    domains = load_domains()
+    web_res = {domain: 0 for domain in domains}
+    gold_std = {domain: 0 for domain in domains}
+    avg_evals = {domain: {"token_level_eval": {"precision": 0.0, "recall": 0.0, "f1": 0.0}} for domain in domains}
+    avg_judges = {domain: {"judge_score": 0.0} for domain in domains}
     
     try:
         cursor = conn.cursor()
-        cursor.execute("SELECT COUNT(*) FROM web_resources")
-        tot_web = cursor.fetchone()[0]
         
-        cursor.execute("SELECT COUNT(*) FROM gold_standard")
-        tot_gs = cursor.fetchone()[0]
+        # 2. Conteggio web_resources per dominio
+        cursor.execute("SELECT domain, COUNT(*) FROM web_resources GROUP BY domain")
+        for row in cursor.fetchall():
+            domain = row[0]
+            count = row[1]
+            if domain in web_res: # Assicura che il dominio sia tra quelli supportati
+                web_res[domain] = count
+                
+        # 3. Conteggio gold_standard per dominio (tramite JOIN)
+        cursor.execute("""
+            SELECT w.domain, COUNT(g.id) 
+            FROM web_resources w
+            JOIN gold_standard g ON w.id = g.resource_id
+            GROUP BY w.domain
+        """)
+        for row in cursor.fetchall():
+            domain = row[0]
+            count = row[1]
+            if domain in gold_std:
+                gold_std[domain] = count
+                
+        # 4. Calcolo medie delle valutazioni (token level e LLM score) per dominio
+        # Usiamo i nomi corretti: precision_val, recall_val, f1_val, llm_score
+        cursor.execute("""
+            SELECT w.domain, 
+                   AVG(e.precision_val), 
+                   AVG(e.recall_val), 
+                   AVG(e.f1_val), 
+                   AVG(e.llm_score)
+            FROM web_resources w
+            JOIN evaluations e ON w.id = e.resource_id
+            GROUP BY w.domain
+        """)
+        for row in cursor.fetchall():
+            domain = row[0]
+            if domain in avg_evals:
+                avg_evals[domain] = {
+                    "token_level_eval": {
+                        "precision": round(row[1] or 0.0, 4),
+                        "recall": round(row[2] or 0.0, 4),
+                        "f1": round(row[3] or 0.0, 4)
+                    }
+                }
+                avg_judges[domain] = {
+                    "judge_score": round(row[4] or 0.0, 4)
+                }
+                
+        # 5. Restituisce i dati impacchettati nel modello DbStats
+        return DbStats(
+            web_resources=web_res,
+            gold_standard=gold_std,
+            avg_eval=avg_evals,
+            avg_eval_judge=avg_judges
+        )
         
-        cursor.execute("SELECT AVG(f1_val) FROM evaluations")
-        avg_f1 = cursor.fetchone()[0] or 0.0
-        
-        return {
-            "total_web_resources": tot_web,
-            "total_gold_standard_entries": tot_gs,
-            "average_eval_f1": round(avg_f1, 4)
-        }
+    except mariadb.Error as e:
+        raise HTTPException(status_code=500, detail=f"Errore query DB: {str(e)}")
     finally:
+        cursor.close()
         conn.close()
 
 @app.get("/status", response_model=StatusResponse)
