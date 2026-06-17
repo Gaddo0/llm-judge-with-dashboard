@@ -15,6 +15,7 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
         try:
             headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
             response = requests.get(url, headers=headers, timeout=15)
+            response.encoding = 'utf-8'
             if response.status_code == 200:
                 html_text = response.text
         except Exception as e:

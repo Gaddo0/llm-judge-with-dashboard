@@ -17,6 +17,7 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
         try:
             headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
             response = requests.get(url, headers=headers, timeout=15)
+            response.encoding = 'utf-8'
             if response.status_code == 200:
                 html_text = response.text
         except Exception as e:
@@ -46,8 +47,8 @@ async def parser_ecb(url: str, html_text: str = None)-> dict:
         exclude_external_links=True,
         word_count_threshold=15,
         css_selector= "title,main ",
-        excluded_tags=['figure', 'figcaption', 'picture'],
-        excluded_selector= ".ecb-publicationDate, .ecb-authors, .info-box.-blue.-stars.-italic, .related-topics, .title, .ecb-small, .ecb-footnoteinlinetext, .title ul .footnotes, div.footnotes, [data-footnote-id], [id^='footnote-'], .address-box.-top-arrow ",
+        excluded_tags=['figure', 'figcaption', 'picture', 'a'],
+        excluded_selector= ".ecb-publicationDate, .ecb-authors, .info-box.-blue.-stars.-italic, .related-topics, .title, .ecb-small, .ecb-footnoteinlinetext, .title ul .footnotes, div.footnotes, [data-footnote-id], [id^='footnote-'], .address-box.-top-arrow, .definition-list ",
         markdown_generator = md_generator
     )
 
