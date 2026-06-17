@@ -333,12 +333,12 @@ def gold_standard_delete(request: Request, url: str = Form(...), selected_domain
 # --- SEZIONE 3: METRICHE AGGREGATE & STATS ---
 
 @app.get("/stats", response_class=HTMLResponse)
-def stats_page(request: Request):
-    """Mostra la vista aggregata globale di tutti i domini usando i dati 
-    PRE-CALCOLATI estratti da /db_stats (Evita calcoli runtime pesanti)."""
+def stats_page(request: Request, eval_domain: str = Query(None)):
+    """Mostra la vista aggregata globale e permette di avviare il batch test."""
     domains = []
     stats_obj = None
     error_msg = None
+    eval_result = None # Aggiunto per il batch test
 
     try:
         # Recupero dei domini supportati
@@ -346,15 +346,24 @@ def stats_page(request: Request):
         if res_dom.status_code == 200:
             domains = res_dom.json().get("domains", [])
 
-        # Recupero statistiche generali (Pre-calcolate nel DB)
+        # Recupero statistiche generali
         res_stats = requests.get(f"{BACKEND_URL}/db_stats", timeout=2)
         if res_stats.status_code == 200:
             stats_obj = DbStats(**res_stats.json())
 
+        # SE L'UTENTE HA SELEZIONATO UN DOMINIO DALLA TENDINA: Facciamo il Batch Test
+        if eval_domain:
+            res_eval = requests.get(f"{BACKEND_URL}/full_gs_eval", params={"domain": eval_domain}, timeout=60)
+            if res_eval.status_code == 200:
+                eval_data = res_eval.json()
+                eval_result = eval_data.get("token_level_eval")
+            else:
+                error_msg = res_eval.json().get("detail", "Errore durante il batch test")
+
     except requests.exceptions.RequestException as e:
-        error_msg = f"Errore di rete durante il recupero delle statistiche: {str(e)}"
+        error_msg = f"Errore di rete: {str(e)}"
     except Exception as e:
-        error_msg = f"Errore di validazione o parsing dei dati strutturati: {str(e)}"
+        error_msg = f"Errore: {str(e)}"
 
     return templates.TemplateResponse(
         request=request,
@@ -362,6 +371,8 @@ def stats_page(request: Request):
         context={
             "domains": domains,
             "stats": stats_obj,
-            "error": error_msg
+            "error": error_msg,
+            "eval_domain": eval_domain,
+            "eval_result": eval_result
         }
     )

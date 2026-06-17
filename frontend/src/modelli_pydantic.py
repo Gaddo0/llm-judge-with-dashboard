@@ -35,8 +35,8 @@ class DbStats(BaseModel):
     """Mappa la risposta dell'endpoint /db_stats, i dati sono raggruppati per dominio"""
     web_resources: Dict[str, int]
     gold_standard: Dict[str, int]
-    avg_eval: Dict[str, Any]
-    avg_eval_judge: Dict[str, Any]
+    avg_eval: Dict[str, Dict[str, Any]]
+    avg_eval_judge: Dict[str, Dict[str, Any]]
 
 class SystemStatus(BaseModel):
     """Mappa la risposta dell'endpoint /status sui 3 container richiesti"""

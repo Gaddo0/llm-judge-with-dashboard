@@ -3,23 +3,38 @@
 
 {% block content %}
 <div class="card">
-    <h2>Statistiche Globali Database</h2>
-    {% if stats %}
-    <ul>
-        <li>Pagine Web scaricate (web_resources): <b>{{ stats.total_web_resources | default(0) }}</b></li>
-        <li>Campioni con testo pulito (Gold Standard): <b>{{ stats.total_gold_standard_entries | default(0) }}</b></li>
-    </ul>
+    <h2>Statistiche Database</h2>
+    
+    {% if stats and stats.web_resources %}
+    <table>
+        <thead>
+            <tr>
+                <th>Dominio</th>
+                <th class="text-center">Web Resources</th>
+                <th class="text-center">Gold Standard</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dominio, conteggio_web in stats.web_resources.items() %}
+            <tr>
+                <td><b>{{ dominio }}</b></td>
+                <td class="text-center bold" style="color: #007bff;">{{ conteggio_web }}</td>
+                <td class="text-center bold" style="color: #28a745;">{{ stats.gold_standard.get(dominio, 0) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
     {% else %}
-    <p>I dati statistici non sono attualmente disponibili.</p>
+    <p class="empty-state">I dati statistici non sono attualmente disponibili o il database è vuoto.</p>
     {% endif %}
 </div>
 
 <div class="card">
     <h2>Valutazione Aggregata per Dominio (Batch)</h2>
-    <p>Questa funzione estrae a run-time il testo da <b>tutti</b> gli URL di un determinato dominio presenti nel Gold Standard, esegue il calcolo di valutazione (Token-Level) comparando il risultato con i testi ideali salvati, e calcola la media macro delle performance.</p>
+    <p>Seleziona un dominio per eseguire il test di valutazione (Token-Level) su tutti gli URL salvati.</p>
     
     <form method="GET" action="/stats">
-        <label>Seleziona un dominio da testare:</label>
+        <label>Seleziona un dominio:</label>
         <select name="eval_domain" onchange="this.form.submit()">
             <option value="">-- Avvia Batch Test --</option>
             {% for d in domains %}
@@ -29,9 +44,9 @@
     </form>
 
     {% if eval_domain and eval_result %}
-    <div style="margin-top: 25px; padding: 20px; background: #fffdf2; border: 1px solid #ffeeba; border-radius: 5px;">
-        <h3 style="margin-top: 0; color: #856404;">Risultati Medi Dominio: {{ eval_domain }}</h3>
-        <table style="background: white;">
+    <div class="card" style="background-color: #fffdf2; border-color: #ffeeba; margin-top: 20px;">
+        <h3 style="margin-top: 0; color: #856404;">Risultati: {{ eval_domain }}</h3>
+        <table>
             <tr>
                 <th>Macro-Precision Media</th>
                 <td>{{ eval_result.precision | default(0.0) | float | round(4) }}</td>
@@ -41,8 +56,8 @@
                 <td>{{ eval_result.recall | default(0.0) | float | round(4) }}</td>
             </tr>
             <tr>
-                <th style="font-size: 1.1em; color: #822433;">F1-Score Globale</th>
-                <td style="font-size: 1.1em; font-weight: bold; color: #822433;">{{ eval_result.f1 | default(0.0) | float | round(4) }}</td>
+                <th style="color: #822433;">F1-Score Globale</th>
+                <td class="bold" style="color: #822433; font-size: 1.1em;">{{ eval_result.f1 | default(0.0) | float | round(4) }}</td>
             </tr>
         </table>
     </div>
