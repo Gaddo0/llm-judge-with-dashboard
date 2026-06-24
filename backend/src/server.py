@@ -274,6 +274,9 @@ async def evaluate_judge_endpoint(payload: EvaluateJudgeRequest):
 
 @app.post("/evaluate", response_model=EvaluateResponse)
 def evaluate_texts(payload: EvaluateRequest):
+    """
+    Dato il risultato del parsing e del suo GS restituisce le metriche
+    """
     try:
         res = calculate_token_level_eval(payload.parsed_text, payload.gold_text)
         return EvaluateResponse(token_level_eval=TokenLevelEval(**res), x_eval={})
@@ -282,6 +285,11 @@ def evaluate_texts(payload: EvaluateRequest):
 
 @app.get("/full_gs_eval", response_model=EvaluateResponse)
 async def full_gs_eval(domain: str = Query(...)):
+
+    """
+    Dato un dominio restituisce la valutazione complessiva del suo gs
+
+    """
     domains = load_domains()
     if domain not in domains:
         raise HTTPException(status_code=400, detail="Dominio non supportato")
@@ -346,6 +354,9 @@ async def full_gs_eval(domain: str = Query(...)):
 # ==========================================
 @app.post("/add_web_resource")
 def add_web_resource(payload: AddWebResourceRequest):
+    """
+    Aggiunge la risorsa web alla tabella 
+    """
     conn = get_db_connection()
     if not conn: raise HTTPException(status_code=500, detail="Database offline")
     
@@ -367,6 +378,11 @@ def add_web_resource(payload: AddWebResourceRequest):
 
 @app.post("/add_gold_standard")
 def add_gold_standard(payload: AddGoldStandardRequest):
+
+    """
+    Aggiunge un'entry nella tabella gold_standard
+
+    """
     conn = get_db_connection()
     if not conn: raise HTTPException(status_code=500, detail="Database offline")
     
@@ -387,6 +403,11 @@ def add_gold_standard(payload: AddGoldStandardRequest):
 
 @app.get("/db_stats", response_model=DbStats)
 def get_db_stats():
+
+    """
+    Restituisce stats e valutazione complessiva dei dati del database
+
+    """
     conn = get_db_connection()
     if not conn: 
         raise HTTPException(status_code=500, detail="Database offline")
@@ -461,6 +482,10 @@ def get_db_stats():
 
 @app.delete("/web_resource")
 def delete_web_resource(payload: DeleteRequest):
+    """
+    Rimuove una risorsa web dalla tabella 
+    
+    """
     conn = get_db_connection()
     if not conn: raise HTTPException(status_code=500, detail="Database offline")
     
@@ -478,6 +503,11 @@ def delete_web_resource(payload: DeleteRequest):
 
 @app.delete("/gold_standard")
 def delete_gold_standard(payload: DeleteRequest):
+
+    """
+    Rimuove la entry dalla tabella del GS
+
+    """
     conn = get_db_connection()
     if not conn: raise HTTPException(status_code=500, detail="Database offline")
     
@@ -496,6 +526,11 @@ def delete_gold_standard(payload: DeleteRequest):
 
 @app.get("/db_schema")
 def get_db_schema():
+
+    """
+    Restituisce lo schema del db
+    
+    """
     conn = get_db_connection()
     if not conn: raise HTTPException(status_code=500, detail="Database offline")
     
@@ -521,6 +556,11 @@ def get_db_schema():
 
 @app.get("/status", response_model=StatusResponse)
 def get_status():
+
+    """
+    Restituisce lo stato dei componenti del sistema: backend, database e LLM (Ollama).
+
+    """
     backend_status = "ok"
     db_status = "ok"
     conn = get_db_connection()
