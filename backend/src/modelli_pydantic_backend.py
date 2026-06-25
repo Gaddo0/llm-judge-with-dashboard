@@ -73,4 +73,5 @@ class TokenLevelEval(BaseModel):
 
 class EvaluateResponse(BaseModel):
     token_level_eval: TokenLevelEval
+    judge_score: Optional[float] = 0.0
     x_eval: Optional[Dict[str, Any]] = {}

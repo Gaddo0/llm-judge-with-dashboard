@@ -176,24 +176,38 @@ async def parse_post_endpoint(payload: ParseRequest):
 
 
 # ==========================================
-# ENDPOINT GOLD STANDARD 
+# ENDPOINT GOLD STANDARD
 # ==========================================
 @app.get("/gold_standard", response_model=GoldStandardResponse)
 def get_gold_standard(url: str = Query(...)):
     """
     Restituisce un singolo elemento del Gold Standard basandosi sull'URL fornito.
     """
-    domains = load_domains()
-    domain = next((d for d in domains if d in url), None)
-    if not domain:
-        raise HTTPException(status_code=400, detail="Dominio non supportato")
-        
-    gs_list = load_full_gs(domain)
-    entry = next((item for item in gs_list if item.get("url") == url), None)
-    if not entry:
-        raise HTTPException(status_code=404, detail="URL non presente nel Gold Standard")
-        
-    return GoldStandardResponse(**entry)
+    conn = get_db_connection()
+    if not conn: raise HTTPException(status_code=500, detail="DB offline")
+    cursor = None
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT w.url, w.domain, w.title, w.html_text, g.gold_text
+            FROM web_resources w
+            JOIN gold_standard g ON w.url = g.url
+            WHERE w.url = ?
+        """, (url,))
+        row = cursor.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="URL non presente nel Gold Standard")
+        return GoldStandardResponse(
+            url=row[0],
+            domain=row[1],
+            title=row[2],
+            html_text=row[3],
+            gold_text=row[4]
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        conn.close()
 
 @app.get("/gold_standard_urls", response_model=GoldStandardUrlsResponse)
 def get_gold_standard_urls(domain: str = Query(...)):
@@ -285,7 +299,6 @@ def evaluate_texts(payload: EvaluateRequest):
 
 @app.get("/full_gs_eval", response_model=EvaluateResponse)
 async def full_gs_eval(domain: str = Query(...)):
-
     """
     Dato un dominio restituisce la valutazione complessiva del suo gs
 
@@ -307,9 +320,9 @@ async def full_gs_eval(domain: str = Query(...)):
     for entry in gs_list:
         gold_text = entry.get("gold_text", "")
         url = entry.get("url", "")
-        html_text = entry.get("html_text", "")
+
         try:
-            parser_result = await parser_function(url=url, html_text=html_text)
+            parser_result = await parser_function(url=url)
             parsed_text = parser_result.get("parsed_text", "")
         except Exception:
             parsed_text = ""
@@ -324,11 +337,11 @@ async def full_gs_eval(domain: str = Query(...)):
         if cursor:
             try:
                 cursor.execute("""
-                    INSERT INTO evaluations (resource_url, precision_val, recall_val, f1_val, llm_score, llm_feedback) 
+                    INSERT INTO evaluations (resource_url, precision_val, recall_val, f1_val, llm_score, llm_feedback)
                     VALUES (?, ?, ?, ?, ?, ?)
-                    ON DUPLICATE KEY UPDATE 
-                    precision_val=VALUES(precision_val), 
-                    recall_val=VALUES(recall_val), 
+                    ON DUPLICATE KEY UPDATE
+                    precision_val=VALUES(precision_val),
+                    recall_val=VALUES(recall_val),
                     f1_val=VALUES(f1_val)
                 """, (url, res["precision"], res["recall"], res["f1"], 0.0, ""))
             except Exception as e:
@@ -346,7 +359,7 @@ async def full_gs_eval(domain: str = Query(...)):
         recall=round(total_recall / count, 4),
         f1=round(total_f1 / count, 4)
     )
-    return EvaluateResponse(token_level_eval=avg_eval, x_eval={})
+    return EvaluateResponse(token_level_eval=avg_eval, judge_score=0.0, x_eval={})
 
 
 # ==========================================
@@ -355,7 +368,7 @@ async def full_gs_eval(domain: str = Query(...)):
 @app.post("/add_web_resource")
 def add_web_resource(payload: AddWebResourceRequest):
     """
-    Aggiunge la risorsa web alla tabella 
+    Aggiunge la risorsa web alla tabella
     """
     conn = get_db_connection()
     if not conn: raise HTTPException(status_code=500, detail="Database offline")
@@ -389,6 +402,11 @@ def add_gold_standard(payload: AddGoldStandardRequest):
     cursor = None
     try:
         cursor = conn.cursor()
+
+        # CONTROLLO SE L'URL ESISTE
+        cursor.execute("SELECT url FROM web_resources WHERE url = ?", (payload.url,))
+        if not cursor.fetchone():
+            raise HTTPException(status_code=404, detail="Risorsa web non trovata")
         try:
             # INSERIMENTO USANDO URL DIRETTAMENTE
             cursor.execute("INSERT INTO gold_standard (url, gold_text) VALUES (?, ?)", (payload.url, payload.gold_text))
@@ -429,7 +447,7 @@ def get_db_stats():
                 web_res[domain] = row[1]
                 
         cursor.execute("""
-            SELECT w.domain, COUNT(g.url) 
+            SELECT w.domain, COUNT(g.url)
             FROM web_resources w
             JOIN gold_standard g ON w.url = g.url
             GROUP BY w.domain
@@ -442,10 +460,10 @@ def get_db_stats():
                 
         try:
             cursor.execute("""
-                SELECT w.domain, 
-                    AVG(e.precision_val), 
-                    AVG(e.recall_val), 
-                    AVG(e.f1_val), 
+                SELECT w.domain,
+                    AVG(e.precision_val),
+                    AVG(e.recall_val),
+                    AVG(e.f1_val),
                     AVG(e.llm_score)
                 FROM web_resources w
                 JOIN evaluations e ON w.url = e.resource_url
@@ -483,7 +501,7 @@ def get_db_stats():
 @app.delete("/web_resource")
 def delete_web_resource(payload: DeleteRequest):
     """
-    Rimuove una risorsa web dalla tabella 
+    Rimuove una risorsa web dalla tabella
     
     """
     conn = get_db_connection()
@@ -494,8 +512,6 @@ def delete_web_resource(payload: DeleteRequest):
         cursor = conn.cursor()
         cursor.execute("DELETE FROM web_resources WHERE url = ?", (payload.url,))
         conn.commit()
-        if cursor.rowcount == 0:
-            raise HTTPException(status_code=404, detail="URL non trovato")
     finally:
         if cursor is not None: cursor.close()
         conn.close()
@@ -517,8 +533,6 @@ def delete_gold_standard(payload: DeleteRequest):
         # ELIMINAZIONE USANDO URL
         cursor.execute("DELETE FROM gold_standard WHERE url = ?", (payload.url,))
         conn.commit()
-        if cursor.rowcount == 0:
-            raise HTTPException(status_code=404, detail="Gold Standard non trovato")
     finally:
         if cursor is not None: cursor.close()
         conn.close()

@@ -80,7 +80,7 @@ async def parser_travel(url: str, html_text: str = None)-> dict:
     pattern_indice = r'On this page.*?\n\s*\n'
     parsed_text = re.split(pattern_pubblicita, res_crawl, flags=re.IGNORECASE)[0]
     parsed_text = re.sub(pattern_indice, '', parsed_text, flags=re.IGNORECASE | re.DOTALL)
-    parsed_text = re.sub(r'_+', '', parsed_text)
+    #parsed_text = re.sub(r'_+', '', parsed_text)
     parsed_text = re.sub(r'\[.*?\]', '', parsed_text)
 
     output = {
